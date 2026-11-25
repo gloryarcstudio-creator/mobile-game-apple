@@ -69,6 +69,8 @@ namespace PipHop.Core
         }
 
         public static int StepCount(int track) { return Steps[track].Length; }
+        /// <summary>The total a step of a track asks for (step is 1-based).</summary>
+        public static int StepTarget(int track, int step) { return Steps[track][step - 1]; }
         public static int TotalSteps
         {
             get

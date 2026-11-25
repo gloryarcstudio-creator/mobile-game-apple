@@ -162,6 +162,12 @@ namespace PipHop
             if (selected) ShopButton(c, L.T("Выбрано ✓"), bx, by, bw, bh, false, null);
             else if (item == null) ShopButton(c, L.T("Выбрать"), bx, by, bw, bh, false, () => { Wallet.Unequip(slot); dirty = true; });
             else if (owned) ShopButton(c, L.T("Выбрать"), bx, by, bw, bh, false, () => { Wallet.Equip(item); dirty = true; });
+            else if (item.IsReward)
+            {
+                // Earned, not sold: the button names the achievement step that unlocks the look.
+                string need = L.T(TrackNames[item.RewardTrack]) + ": " + Achievements.StepTarget(item.RewardTrack, item.RewardSteps);
+                ShopButton(c, need, bx, by, bw, bh, false, OpenAchievements);
+            }
             else if (item.Product != null) ShopButton(c, L.T("Посмотреть набор"), bx, by, bw, bh, true, () => ShowShopTab(2));
             else ShopButton(c, item.Price.ToString(), bx, by, bw, bh, true, () => BuyCosmetic(item), "GoldenLeaf");
         }

@@ -41,6 +41,8 @@ namespace PipHop
         private FileWalletStorage storage, goalsStorage, progressStorage, streakStorage;
         /// <summary>Leaves paid for achievement steps when the current attempt ended.</summary>
         private int milestoneReward;
+        /// <summary>Title of the reward look unlocked when the current attempt ended, or null.</summary>
+        private string unlockedLook;
         // Feedback of the current attempt: the record to beat, and what the daily goals paid when it ended.
         private int bestAtStart, goalReward;
         private bool recordShown;
@@ -85,6 +87,7 @@ namespace PipHop
             Milestones = new Achievements(progressStorage, Wallet.Best);
             // A record brought from 1.7 already covers some steps; they are paid on the first launch.
             Wallet.Earn(Milestones.Claim());
+            Wallet.GrantRewards(Milestones);
             streakStorage = new FileWalletStorage(directory, "streak-v1.json");
             Visits = new DayStreak(streakStorage);
             if (!Wallet.StorageHealthy) Debug.LogError("PipHop: wallet unreadable; paid delivery disabled. " + Wallet.LoadError);
@@ -463,6 +466,8 @@ namespace PipHop
             {
                 milestoneReward += steps;
                 Wallet.Earn(steps);
+                List<Catalog.Item> looks = Wallet.GrantRewards(Milestones);
+                if (looks.Count > 0) unlockedLook = looks[looks.Count - 1].Title;
             }
             Wallet.Save();
         }
@@ -538,6 +543,7 @@ namespace PipHop
             Goals.BeginRun();
             Milestones.BeginRun();
             milestoneReward = 0;
+            unlockedLook = null;
             bestAtStart = Wallet.Best;
             goalReward = 0;
             recordShown = false;
