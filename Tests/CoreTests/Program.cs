@@ -41,6 +41,7 @@ namespace PipHop.CoreTests
             Run("daily goals: progress, single payout, continue, new day", GoalsProgress);
             Run("achievements: steps pay once, continue, relaunch, 1.7 record", AchievementsProgress);
             Run("day streak: grows, caps, resets, survives relaunch", DayStreakGifts);
+            Run("reward looks: locked, unlocked by achievements, never sold", RewardLooks);
             Run("translations load for every language", Translations);
             Console.WriteLine();
             Console.WriteLine(failures == 0 ? "ALL PASSED (" + checks + " checks)" : failures + " TEST(S) FAILED");
@@ -247,7 +248,16 @@ namespace PipHop.CoreTests
 
         private static void CatalogParity()
         {
-            Equal(42, Catalog.Items.Count, "items");
+            int sold = 0, rewards = 0;
+            foreach (Catalog.Item item in Catalog.Items)
+            {
+                if (item.IsReward) rewards++;
+                else sold++;
+            }
+            Equal(42, sold, "items of 1.7");
+            Equal(4, rewards, "reward items");
+            foreach (Catalog.Collection group in Catalog.Collections)
+                foreach (string id in group.Ids) True(!Catalog.Find(id).IsReward, "collections never contain reward items");
             Equal(5, Catalog.Categories.Length, "categories");
             Equal(250, Catalog.Find("apple-green").Price, "apple-green");
             Equal(2000, Catalog.Find("wings-aurora").Price, "wings-aurora");
@@ -503,6 +513,40 @@ namespace PipHop.CoreTests
             Equal(0, veteran.Claim(), "and only once");
         }
 
+        // ---------- reward looks ----------
+
+        private static void RewardLooks()
+        {
+            string dir = TempDir();
+            Wallet w = Open(dir);
+            Achievements a = OpenAchievements(dir, 0);
+            Catalog.Item laurel = Catalog.Find("hat-laurel"), gold = Catalog.Find("apple-gold");
+            True(laurel.IsReward && gold.IsReward, "reward items are marked");
+            Equal(50, Achievements.StepTarget(laurel.RewardTrack, laurel.RewardSteps), "laurel asks for a run of 50");
+            True(!w.Owns(laurel), "locked at first although its price is 0");
+            True(w.Deliver("applehop.leaves1400", "reward-funds", 1), "funds");
+            int balance = w.Balance;
+            True(!w.Buy(laurel), "cannot be bought");
+            Equal(balance, w.Balance, "and costs nothing");
+            True(w.Selected(laurel.Category) == null, "and is not equipped");
+            Equal(0, w.GrantRewards(a).Count, "nothing to grant yet");
+
+            a.BeginRun();
+            a.Report(55, 0, 0);
+            List<Catalog.Item> unlocked = w.GrantRewards(a);
+            Equal(1, unlocked.Count, "one look unlocked by a run of 55");
+            Equal("hat-laurel", unlocked[0].Id, "it is the laurel");
+            Equal(0, w.GrantRewards(a).Count, "granted once");
+            True(w.Owns(laurel) && !w.Owns(gold), "only the reached one is owned");
+            True(w.Buy(laurel), "an owned look can be put on");
+            Equal("hat-laurel", w.Selected(laurel.Category), "and is equipped");
+            Equal(balance, w.Balance, "still for free");
+
+            Wallet reopened = Open(dir);
+            True(reopened.Owns(laurel), "the look survives a relaunch");
+            Equal("hat-laurel", reopened.Selected(laurel.Category), "and stays equipped");
+        }
+
         // ---------- day streak ----------
 
         private static DayStreak OpenStreak(string dir)
@@ -671,7 +715,7 @@ namespace PipHop.CoreTests
                 // "готово" is left out: the Ukrainian word is spelled the same as the Russian key.
                 if (language != "ru")
                     foreach (string key in new[] { "Цели", "Цели дня", "Пролёты за день", "Пролёты за одну попытку", "Листики за день", "Попытки за день", "Новый рекорд!", "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА", "НОВЫЙ РЕКОРД!",
-                        "Впритирку!", "Заходи каждый день, чтобы награда росла.", "Достижения", "Всего пролётов", "Лучшая попытка", "Всего листиков", "Всего попыток", "Выполнено целей дня", "ДОСТИЖЕНИЕ!", "все этапы пройдены" })
+                        "Впритирку!", "Золотой Пип", "Лавровый венок", "Искры чемпиона", "Золотые крылья", "Новый облик открыт!", "Заходи каждый день, чтобы награда росла.", "Достижения", "Всего пролётов", "Лучшая попытка", "Всего листиков", "Всего попыток", "Выполнено целей дня", "ДОСТИЖЕНИЕ!", "все этапы пройдены" })
                         True(l.T(key) != key, language + " translates " + key);
             }
             Equal("Best: 17", new L10n(json, "en").Format("best_format", 17), "english format");

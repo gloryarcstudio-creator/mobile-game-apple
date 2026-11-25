@@ -210,6 +210,7 @@ namespace PipHop.Core
 
         public bool Owns(Catalog.Item item)
         {
+            if (item.IsReward) return Owned.Contains(item.Id);
             return item.Product == null ? (item.Price == 0 || Owned.Contains(item.Id)) : Entitlements.Contains(item.Product);
         }
 
@@ -222,9 +223,28 @@ namespace PipHop.Core
             return item != null && Owns(item) ? id : null;
         }
 
+        /// <summary>
+        /// Gives every reward item whose achievement steps are reached and returns the newly unlocked ones.
+        /// Unlocked items are only added to the wardrobe; nothing is equipped for the player.
+        /// </summary>
+        public List<Catalog.Item> GrantRewards(Achievements achievements)
+        {
+            List<Catalog.Item> unlocked = new List<Catalog.Item>();
+            if (achievements == null || !StorageHealthy) return unlocked;
+            foreach (Catalog.Item item in Catalog.Items)
+                if (item.IsReward && !Owned.Contains(item.Id) && achievements.Paid(item.RewardTrack) >= item.RewardSteps)
+                {
+                    Owned.Add(item.Id);
+                    unlocked.Add(item);
+                }
+            if (unlocked.Count > 0) Save();
+            return unlocked;
+        }
+
         public bool Buy(Catalog.Item item)
         {
             if (!StorageHealthy || item == null || item.Product != null) return false;
+            if (item.IsReward && !Owns(item)) return false; // earned, never bought
             if (Owns(item))
             {
                 Equipped[item.Category] = item.Id;

@@ -19,9 +19,18 @@ namespace PipHop.Core
         {
             public readonly string Id, Title, Category, Product;
             public readonly int Price;
+            /// <summary>
+            /// For a reward item: the achievement track and the number of its steps that unlock it. Reward items
+            /// cannot be bought with leaves or money. RewardTrack is -1 for everything else.
+            /// </summary>
+            public readonly int RewardTrack, RewardSteps;
 
-            internal Item(string id, string title, string category, int price, string product)
+            public bool IsReward { get { return RewardTrack >= 0; } }
+
+            internal Item(string id, string title, string category, int price, string product, int rewardTrack = -1, int rewardSteps = 0)
             {
+                RewardTrack = rewardTrack;
+                RewardSteps = rewardSteps;
                 Id = id;
                 Title = title;
                 Category = category;
@@ -100,6 +109,11 @@ namespace PipHop.Core
             Add("wings-aurora", "Крылья сияния", 3, 2000, null);
             Add("weather-pollen", "Солнечная пыль", 4, 650, null);
             Add("weather-embers", "Искры костра", 4, 1050, null);
+            // New in the Unity version: looks that are earned through achievements and never sold.
+            AddReward("trail-spark", "Искры чемпиона", 2, Achievements.TotalLeaves, 2);
+            AddReward("hat-laurel", "Лавровый венок", 1, Achievements.BestRun, 3);
+            AddReward("wings-gold", "Золотые крылья", 3, Achievements.GoalsDone, 2);
+            AddReward("apple-gold", "Золотой Пип", 0, Achievements.TotalGates, 3);
             // Order inside a collection: apple, hat, wings, trail, weather.
             Collections = new[]
             {
@@ -114,6 +128,13 @@ namespace PipHop.Core
         private static void Add(string id, string title, int category, int price, string product)
         {
             Item item = new Item(id, title, Categories[category], price, product);
+            Items.Add(item);
+            ById[id] = item;
+        }
+
+        private static void AddReward(string id, string title, int category, int track, int steps)
+        {
+            Item item = new Item(id, title, Categories[category], 0, null, track, steps);
             Items.Add(item);
             ById[id] = item;
         }

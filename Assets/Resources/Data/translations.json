@@ -240,7 +240,14 @@
     "Впритирку!": "Впритирку!",
     "visit_title_format": "День %lld подряд",
     "visit_gift_format": "+%lld листиков за заход",
-    "Заходи каждый день, чтобы награда росла.": "Заходи каждый день, чтобы награда росла."
+    "Заходи каждый день, чтобы награда росла.": "Заходи каждый день, чтобы награда росла.",
+    "Золотой Пип": "Золотой Пип",
+    "Лавровый венок": "Лавровый венок",
+    "Искры чемпиона": "Искры чемпиона",
+    "Золотые крылья": "Золотые крылья",
+    "Новый облик открыт!": "Новый облик открыт!",
+    "НОВЫЙ ОБЛИК ОТКРЫТ!": "НОВЫЙ ОБЛИК ОТКРЫТ!",
+    "Облик за достижение": "Облик за достижение"
   },
   "en": {
     "4 предмета в наборе": "4 items in the bundle",
@@ -483,7 +490,14 @@
     "Впритирку!": "Close call!",
     "visit_title_format": "Day %lld in a row",
     "visit_gift_format": "+%lld leaves for coming back",
-    "Заходи каждый день, чтобы награда росла.": "Come back every day to grow the gift."
+    "Заходи каждый день, чтобы награда росла.": "Come back every day to grow the gift.",
+    "Золотой Пип": "Golden Pip",
+    "Лавровый венок": "Laurel wreath",
+    "Искры чемпиона": "Champion sparks",
+    "Золотые крылья": "Golden wings",
+    "Новый облик открыт!": "New look unlocked!",
+    "НОВЫЙ ОБЛИК ОТКРЫТ!": "NEW LOOK UNLOCKED!",
+    "Облик за достижение": "Achievement reward"
   },
   "cs": {
     "4 предмета в наборе": "4 předměty v balíčku",
@@ -726,7 +740,14 @@
     "Впритирку!": "Těsně!",
     "visit_title_format": "%lld. den v řadě",
     "visit_gift_format": "+%lld lístků za návštěvu",
-    "Заходи каждый день, чтобы награда росла.": "Vrať se každý den a dárek poroste."
+    "Заходи каждый день, чтобы награда росла.": "Vrať se každý den a dárek poroste.",
+    "Золотой Пип": "Zlatý Pip",
+    "Лавровый венок": "Vavřínový věnec",
+    "Искры чемпиона": "Jiskry šampiona",
+    "Золотые крылья": "Zlatá křídla",
+    "Новый облик открыт!": "Nový vzhled odemčen!",
+    "НОВЫЙ ОБЛИК ОТКРЫТ!": "NOVÝ VZHLED ODEMČEN!",
+    "Облик за достижение": "Odměna za úspěch"
   },
   "de": {
     "4 предмета в наборе": "4 Teile im Paket",
@@ -969,7 +990,14 @@
     "Впритирку!": "Haarscharf!",
     "visit_title_format": "Tag %lld in Folge",
     "visit_gift_format": "+%lld Blätter für deinen Besuch",
-    "Заходи каждый день, чтобы награда росла.": "Komm jeden Tag wieder, dann wächst das Geschenk."
+    "Заходи каждый день, чтобы награда росла.": "Komm jeden Tag wieder, dann wächst das Geschenk.",
+    "Золотой Пип": "Goldener Pip",
+    "Лавровый венок": "Lorbeerkranz",
+    "Искры чемпиона": "Champion-Funken",
+    "Золотые крылья": "Goldene Flügel",
+    "Новый облик открыт!": "Neuer Look freigeschaltet!",
+    "НОВЫЙ ОБЛИК ОТКРЫТ!": "NEUER LOOK FREIGESCHALTET!",
+    "Облик за достижение": "Belohnung für Erfolg"
   },
   "fr": {
     "4 предмета в наборе": "4 objets dans le pack",
@@ -1212,7 +1240,14 @@
     "Впритирку!": "De justesse !",
     "visit_title_format": "Jour %lld d’affilée",
     "visit_gift_format": "+%lld feuilles pour ta visite",
-    "Заходи каждый день, чтобы награда росла.": "Reviens chaque jour pour faire grandir le cadeau."
+    "Заходи каждый день, чтобы награда росла.": "Reviens chaque jour pour faire grandir le cadeau.",
+    "Золотой Пип": "Pip doré",
+    "Лавровый венок": "Couronne de laurier",
+    "Искры чемпиона": "Étincelles de champion",
+    "Золотые крылья": "Ailes dorées",
+    "Новый облик открыт!": "Nouveau look débloqué !",
+    "НОВЫЙ ОБЛИК ОТКРЫТ!": "NOUVEAU LOOK DÉBLOQUÉ !",
+    "Облик за достижение": "Récompense de succès"
   },
   "es": {
     "4 предмета в наборе": "4 objetos en el paquete",
@@ -1455,7 +1490,14 @@
     "Впритирку!": "¡Por los pelos!",
     "visit_title_format": "Día %lld seguido",
     "visit_gift_format": "+%lld hojas por volver",
-    "Заходи каждый день, чтобы награда росла.": "Vuelve cada día para que el regalo crezca."
+    "Заходи каждый день, чтобы награда росла.": "Vuelve cada día para que el regalo crezca.",
+    "Золотой Пип": "Pip dorado",
+    "Лавровый венок": "Corona de laurel",
+    "Искры чемпиона": "Chispas de campeón",
+    "Золотые крылья": "Alas doradas",
+    "Новый облик открыт!": "¡Nuevo aspecto desbloqueado!",
+    "НОВЫЙ ОБЛИК ОТКРЫТ!": "¡NUEVO ASPECTO DESBLOQUEADO!",
+    "Облик за достижение": "Premio por logro"
   },
   "it": {
     "4 предмета в наборе": "4 oggetti nel pacchetto",
@@ -1698,7 +1740,14 @@
     "Впритирку!": "Per un pelo!",
     "visit_title_format": "Giorno %lld di fila",
     "visit_gift_format": "+%lld foglie per la visita",
-    "Заходи каждый день, чтобы награда росла.": "Torna ogni giorno per far crescere il regalo."
+    "Заходи каждый день, чтобы награда росла.": "Torna ogni giorno per far crescere il regalo.",
+    "Золотой Пип": "Pip dorato",
+    "Лавровый венок": "Corona d’alloro",
+    "Искры чемпиона": "Scintille da campione",
+    "Золотые крылья": "Ali dorate",
+    "Новый облик открыт!": "Nuovo look sbloccato!",
+    "НОВЫЙ ОБЛИК ОТКРЫТ!": "NUOVO LOOK SBLOCCATO!",
+    "Облик за достижение": "Premio per traguardo"
   },
   "pt-BR": {
     "4 предмета в наборе": "4 itens no pacote",
@@ -1941,7 +1990,14 @@
     "Впритирку!": "Por um triz!",
     "visit_title_format": "Dia %lld seguido",
     "visit_gift_format": "+%lld folhas pela visita",
-    "Заходи каждый день, чтобы награда росла.": "Volte todo dia para o presente crescer."
+    "Заходи каждый день, чтобы награда росла.": "Volte todo dia para o presente crescer.",
+    "Золотой Пип": "Pip dourado",
+    "Лавровый венок": "Coroa de louros",
+    "Искры чемпиона": "Faíscas de campeão",
+    "Золотые крылья": "Asas douradas",
+    "Новый облик открыт!": "Novo visual liberado!",
+    "НОВЫЙ ОБЛИК ОТКРЫТ!": "NOVO VISUAL LIBERADO!",
+    "Облик за достижение": "Prêmio por conquista"
   },
   "pl": {
     "4 предмета в наборе": "4 przedmioty w pakiecie",
@@ -2184,7 +2240,14 @@
     "Впритирку!": "O włos!",
     "visit_title_format": "Dzień %lld z rzędu",
     "visit_gift_format": "+%lld listków za wizytę",
-    "Заходи каждый день, чтобы награда росла.": "Wracaj codziennie, a prezent będzie rósł."
+    "Заходи каждый день, чтобы награда росла.": "Wracaj codziennie, a prezent będzie rósł.",
+    "Золотой Пип": "Złoty Pip",
+    "Лавровый венок": "Wieniec laurowy",
+    "Искры чемпиона": "Iskry mistrza",
+    "Золотые крылья": "Złote skrzydła",
+    "Новый облик открыт!": "Nowy wygląd odblokowany!",
+    "НОВЫЙ ОБЛИК ОТКРЫТ!": "NOWY WYGLĄD ODBLOKOWANY!",
+    "Облик за достижение": "Nagroda za osiągnięcie"
   },
   "uk": {
     "4 предмета в наборе": "4 предмети в наборі",
@@ -2427,7 +2490,14 @@
     "Впритирку!": "Впритул!",
     "visit_title_format": "День %lld поспіль",
     "visit_gift_format": "+%lld листочків за візит",
-    "Заходи каждый день, чтобы награда росла.": "Заходь щодня, щоб нагорода зростала."
+    "Заходи каждый день, чтобы награда росла.": "Заходь щодня, щоб нагорода зростала.",
+    "Золотой Пип": "Золотий Піп",
+    "Лавровый венок": "Лавровий вінок",
+    "Искры чемпиона": "Іскри чемпіона",
+    "Золотые крылья": "Золоті крила",
+    "Новый облик открыт!": "Новий вигляд відкрито!",
+    "НОВЫЙ ОБЛИК ОТКРЫТ!": "НОВИЙ ВИГЛЯД ВІДКРИТО!",
+    "Облик за достижение": "Вигляд за досягнення"
   },
   "tr": {
     "4 предмета в наборе": "Pakette 4 öğe",
@@ -2670,7 +2740,14 @@
     "Впритирку!": "Kıl payı!",
     "visit_title_format": "Üst üste %lld. gün",
     "visit_gift_format": "Ziyaretin için +%lld yaprak",
-    "Заходи каждый день, чтобы награда росла.": "Her gün gel, hediye büyüsün."
+    "Заходи каждый день, чтобы награда росла.": "Her gün gel, hediye büyüsün.",
+    "Золотой Пип": "Altın Pip",
+    "Лавровый венок": "Defne çelengi",
+    "Искры чемпиона": "Şampiyon kıvılcımları",
+    "Золотые крылья": "Altın kanatlar",
+    "Новый облик открыт!": "Yeni görünüm açıldı!",
+    "НОВЫЙ ОБЛИК ОТКРЫТ!": "YENİ GÖRÜNÜM AÇILDI!",
+    "Облик за достижение": "Başarı ödülü"
   },
   "zh-Hans": {
     "4 предмета в наборе": "礼包内含4件物品",
@@ -2913,6 +2990,13 @@
     "Впритирку!": "好险！",
     "visit_title_format": "连续第 %lld 天",
     "visit_gift_format": "回访奖励 +%lld 片叶子",
-    "Заходи каждый день, чтобы награда росла.": "每天回来，奖励会越来越多。"
+    "Заходи каждый день, чтобы награда росла.": "每天回来，奖励会越来越多。",
+    "Золотой Пип": "黄金皮普",
+    "Лавровый венок": "月桂花环",
+    "Искры чемпиона": "冠军火花",
+    "Золотые крылья": "黄金翅膀",
+    "Новый облик открыт!": "新造型已解锁！",
+    "НОВЫЙ ОБЛИК ОТКРЫТ!": "新造型已解锁！",
+    "Облик за достижение": "成就奖励"
   }
 }

@@ -104,7 +104,7 @@ function page_main(glyphData) {
 
   // ---------- ArtStore.wing ----------
   function simpleWing(id) {
-    const colors = { 'wings-sunset': [0xFFFFE667, 0xFFFF527F, 0xFF8F355D], 'wings-autumn': [0xFFFFF476, 0xFFFF8B2F, 0xFF864425], 'wings-ice': [0xFFF2FFFF, 0xFF4BCFF4, 0xFF2876B4], 'wings-star': [0xFFF3D6FF, 0xFFA65CF4, 0xFF5D328E] }[id] || [0xFFC2FF5C, 0xFF29B65C, 0xFF23543C];
+    const colors = { 'wings-sunset': [0xFFFFE667, 0xFFFF527F, 0xFF8F355D], 'wings-autumn': [0xFFFFF476, 0xFFFF8B2F, 0xFF864425], 'wings-ice': [0xFFF2FFFF, 0xFF4BCFF4, 0xFF2876B4], 'wings-star': [0xFFF3D6FF, 0xFFA65CF4, 0xFF5D328E], 'wings-gold': [0xFFFFF9C2, 0xFFFFB52E, 0xFF9A5B14] }[id] || [0xFFC2FF5C, 0xFF29B65C, 0xFF23543C];
     const c = make(576, 432, 3);
     for (let mirror = 0; mirror < 2; mirror++) {
       c.save(); if (mirror === 1) { c.translate(192, 0); c.scale(-1, 1); }
@@ -114,12 +114,12 @@ function page_main(glyphData) {
       strokeP(c, w, col(0xE0FFFFFF), 8); strokeP(c, w, col(colors[2]), 3.8);
       c.lineCap = 'round';
       for (const tip of [[20, 39], [17, 57], [31, 93]]) { const v = new Path2D(); v.moveTo(75, 94); v.quadraticCurveTo(47, tip[1] + 5, tip[0], tip[1]); strokeP(c, v, col(0x9EFFFFFF), 2.7); }
-      if (id === 'wings-ice' || id === 'wings-star') fillP(c, polyPath([25, 43, 28, 48, 33, 51, 28, 54, 25, 59, 22, 54, 17, 51, 22, 48]), col(0xE6FFFFFF));
+      if (id === 'wings-ice' || id === 'wings-star' || id === 'wings-gold') fillP(c, polyPath([25, 43, 28, 48, 33, 51, 28, 54, 25, 59, 22, 54, 17, 51, 22, 48]), col(0xE6FFFFFF));
       c.restore();
     }
     save(id, c);
   }
-  ['wings-leaf', 'wings-sunset', 'wings-autumn', 'wings-ice', 'wings-star'].forEach(simpleWing);
+  ['wings-leaf', 'wings-sunset', 'wings-autumn', 'wings-ice', 'wings-star', 'wings-gold'].forEach(simpleWing);
 
   // ---------- WardrobeArt ----------
   function wardrobe(id) {
@@ -154,19 +154,21 @@ function page_main(glyphData) {
         case 'trail-comet': painted(poly(5, 12, 49, 22, 58, 42, 38, 48), 0x76FCFF, 0x4089EB, 0x316CA6); line(0xFFD8FFFF, 4, 10, 22, 35, 31); painted(star(43, 36, 17), 0xFFF9CC, 0xFFD248, 0xB57B28); fill(star(43, 36, 8), WHITE); break;
         case 'trail-petals': for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5 - Math.PI / 2, x = 22 + Math.cos(a) * 15, y = 22 + Math.sin(a) * 15; painted(ovalPath(x, y, 20, 20), 0xFFACDE, 0xF04C94, 0xA8306B); } oval(0xFFFFD13A, 23, 23, 18, 18); oval(WHITE, 27, 26, 5, 5); break;
         case 'trail-prism': for (const m of [[18, 19, 13, 0xFFE2FB, 0xEF4CAA, 0xA52D76], [43, 36, 17, 0xD3FFFF, 0x37CCE6, 0x237EAB], [19, 49, 10, 0xFFF8B4, 0xFFC642, 0xA66C23]]) { painted(star(m[0], m[1], m[2]), m[3], m[4], m[5]); fill(star(m[0], m[1], m[2] * .36), WHITE); } break;
+        case 'trail-spark': for (const m of [[40, 24, 19], [17, 44, 12], [15, 15, 8]]) { painted(star(m[0], m[1], m[2]), 0xFFFBD0, 0xFFAE2B, 0xB8521F); fill(star(m[0], m[1], m[2] * .4), WHITE); } break;
         default: painted(star(32, 32, 25), 0xFFF9BD, 0xFFC44C, 0x9D5DD6); fill(star(32, 32, 11), WHITE);
       }
     } else if (id.startsWith('apple-')) {
       line(0xFF69482B, 8, 61, 42, 64, 21, 72, 10);
       const leaf = new Path2D(); leaf.moveTo(65, 30); leaf.bezierCurveTo(74, 12, 93, 8, 110, 15); leaf.bezierCurveTo(105, 39, 83, 44, 65, 30); leaf.closePath(); gradient(leaf, [0xFFC9EE81, 0xFF479353], 80, 13, 94, 39); stroke(leaf, 0xFF3C7750, 2); line(0xFFE6F8BD, 2, 70, 30, 101, 19);
       const body = new Path2D(); body.moveTo(64, 45); body.bezierCurveTo(40, 22, 15, 38, 13, 57); body.bezierCurveTo(4, 80, 17, 114, 34, 126); body.bezierCurveTo(48, 139, 58, 133, 65, 131); body.bezierCurveTo(84, 142, 94, 129, 99, 119); body.bezierCurveTo(112, 104, 121, 82, 116, 65); body.bezierCurveTo(113, 30, 86, 25, 64, 45); body.closePath();
-      const jade = id === 'apple-jade', candy = id === 'apple-candy';
-      const colors = jade ? [0xFFC2F08A, 0xFF1EBC8A, 0xFF1C636B] : candy ? [0xFFFFE9EF, 0xFFF45D9C, 0xFFAA387D] : [0xFFFFF0A0, 0xFFFF9C32, 0xFFDC485C];
+      const jade = id === 'apple-jade', candy = id === 'apple-candy', gold = id === 'apple-gold';
+      const colors = jade ? [0xFFC2F08A, 0xFF1EBC8A, 0xFF1C636B] : candy ? [0xFFFFE9EF, 0xFFF45D9C, 0xFFAA387D] : gold ? [0xFFFFF8C4, 0xFFFFC53A, 0xFFD9861F] : [0xFFFFF0A0, 0xFFFF9C32, 0xFFDC485C];
       gradient(body, colors, 27, 39, 101, 131); c.save(); c.clip(body);
       if (jade) { for (let row = 0; row < 5; row++) for (let cl = 0; cl < 4; cl++) { const x = cl * 11 + 17 + row % 2 * 5, y = row * 13 + 47; line(0x80DDF4B2, 1.2, x - 4, y, x, y + 4, x + 4, y); } fill(star(43, 55, 7), 0xFFDDF3B1); }
       else if (candy) { for (let i = -2; i < 6; i++) { const x = i * 24; fill(poly(x, 32, x + 9, 32, x + 54, 138, x + 44, 138), 0x80FFF5DB); } for (let i = 0; i < 5; i++) oval(0xFFF4C75F, 22 + i % 2 * 15, 61 + i * 12, 3, 6); }
+      else if (gold) { fill(poly(-10, 70, 60, 30, 78, 30, 8, 70), 0x59FFFFFF); fill(poly(20, 140, 110, 78, 122, 78, 32, 140), 0x40FFFFFF); fill(star(40, 60, 9), 0xFFFFFDF0); fill(star(102, 112, 6), 0xFFFFFDF0); fill(star(28, 104, 4), 0xFFFFFDF0); }
       else { for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; line(0xFFFFF3CA, 2, 34 + Math.cos(a) * 9, 62 + Math.sin(a) * 9, 34 + Math.cos(a) * 13, 62 + Math.sin(a) * 13); } oval(0xFFFFF2C4, 28, 56, 12, 12); for (let i = 0; i < 3; i++) line(0x80FAD396, 2, 18, 100 + i * 7, 36, 97 + i * 7, 52, 103 + i * 7); }
-      c.restore(); stroke(body, jade ? 0xFF317A68 : candy ? 0xFFA44C77 : 0xFFB66F3B, 3.6);
+      c.restore(); stroke(body, jade ? 0xFF317A68 : candy ? 0xFFA44C77 : gold ? 0xFFA86A1C : 0xFFB66F3B, 3.6);
       const shine = new Path2D(); shine.moveTo(21, 65); shine.bezierCurveTo(24, 50, 34, 43, 45, 44); stroke(shine, 0x80FFFFFF, 7);
       for (const x of [73, 94]) { oval(0xFF4B3437, x - 5, 76, 10, 15); oval(0xFFFFFBE9, x - 3, 78, 4, 5); }
       const smile = new Path2D(); smile.moveTo(79, 97); smile.quadraticCurveTo(85, 104, 91, 96); stroke(smile, 0xFF6B3A42, 2.8); oval(0xCCFFC1B3, 61, 94, 9, 5); oval(0xCCFFC1B3, 99, 93, 8, 5);
@@ -175,12 +177,13 @@ function page_main(glyphData) {
         case 'hat-safari': oval(0xFF816540, 13, 36, 102, 18); gradient(round(31, 15, 66, 34, 15), [0xFFFAE3A1, 0xFFC29E59], 42, 14, 83, 49); fill(poly(30, 34, 97, 34, 97, 43, 30, 43), 0xFF6D7850); oval(0xFFE6C57B, 15, 37, 98, 10); oval(0xFF77613D, 68, 27, 3, 3); oval(0xFF77613D, 78, 27, 3, 3); break;
         case 'hat-headphones': case 'hat-earmuffs': { const cold = id === 'hat-earmuffs'; const arch = new Path2D(); arch.moveTo(14, 71); arch.bezierCurveTo(10, 7, 114, 7, 113, 71); stroke(arch, cold ? 0xFFBAA7CE : 0xFF324658, 8); for (const x of [6, 106]) { const pad = round(x, 59, 16, 27, 8); gradient(pad, cold ? [0xFFEDF6FF, 0xFFBED7ED] : [0xFF68D3C8, 0xFF3899A8], x, 59, x + 16, 85); stroke(pad, cold ? 0xFF9FB6CF : 0xFF31566E, 2); if (cold) for (let i = 0; i < 4; i++) oval(0xFFF8FFFF, x - 1, 61 + i * 5, 6, 7); else line(0xFFBAFFF4, 2, x + 5, 65, x + 5, 79); } break; }
         case 'hat-flowers': { const g = new Path2D(); g.moveTo(17, 44); g.quadraticCurveTo(65, 17, 112, 43); stroke(g, 0xFF50864D, 5); const xs = [26, 46, 67, 89, 106]; for (let i = 0; i < xs.length; i++) { const x = xs[i], y = 29 + Math.abs(x - 65) * .19; for (let n = 0; n < 5; n++) { const a = n * Math.PI * 2 / 5; oval(i % 2 === 0 ? 0xFFFF6FAE : 0xFFFFF3A4, x + Math.cos(a) * 6 - 5, y + Math.sin(a) * 6 - 5, 10, 10); } oval(0xFFD18A19, x - 3, y - 3, 6, 6); } break; }
+        case 'hat-laurel': { const arc = new Path2D(); arc.moveTo(19, 47); arc.quadraticCurveTo(64, 20, 110, 46); stroke(arc, 0xFF8A6A1E, 3); for (let i = 0; i < 9; i++) { const t = i / 8, x = 19 + 91 * t, y = 47 - 54 * t * (1 - t) - (t - .5) * 1, lean = (t - .5) * 2; c.save(); c.translate(x, y - 5); c.rotate(lean * .9); const leafShape = ovalPath(-5, -9, 10, 18); gradient(leafShape, [0xFFFFF3A8, 0xFFE9B63A], -5, -9, 5, 9); stroke(leafShape, 0xFF9A7420, 1.6); c.restore(); } fill(star(64, 22, 7), 0xFFFFFBE0); break; }
         case 'hat-halo': { const halo = ovalPath(34, 10, 68, 18); stroke(halo, 0x40CDB6EF, 9); stroke(halo, 0xFFFFD83D, 5); fill(star(36, 16, 6), 0xFFFFF2CC); fill(star(93, 13, 5), 0xFFDCD5FF); break; }
       }
     }
     save(id, c);
   }
-  ['apple-jade', 'apple-candy', 'apple-sunset', 'hat-safari', 'hat-headphones', 'hat-flowers', 'hat-earmuffs', 'hat-halo', 'wings-dragon', 'wings-butterfly', 'wings-aurora',
+  ['apple-gold', 'hat-laurel', 'trail-spark', 'apple-jade', 'apple-candy', 'apple-sunset', 'hat-safari', 'hat-headphones', 'hat-flowers', 'hat-earmuffs', 'hat-halo', 'wings-dragon', 'wings-butterfly', 'wings-aurora',
     'trail-leaf', 'trail-bubble', 'trail-heart', 'trail-snow', 'trail-star', 'trail-comet', 'trail-petals', 'trail-prism'].forEach(wardrobe);
 
   // ---------- WorldArt glyphs, mist and beam ----------
