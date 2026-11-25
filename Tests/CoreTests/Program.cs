@@ -36,6 +36,8 @@ namespace PipHop.CoreTests
             Run("wallet: bundles stay separate and restore", WalletBundles);
             Run("wallet: corrupt ledger blocks credit, file untouched", WalletCorrupt);
             Run("wallet: queued saves never overwrite a paid delivery", WalletQueue);
+            Run("daily goals: plan is stable and varied", GoalsPlan);
+            Run("daily goals: progress, single payout, continue, new day", GoalsProgress);
             Run("translations load for every language", Translations);
             Console.WriteLine();
             Console.WriteLine(failures == 0 ? "ALL PASSED (" + checks + " checks)" : failures + " TEST(S) FAILED");
@@ -318,6 +320,79 @@ namespace PipHop.CoreTests
             Equal(0, e.DoubleRun(), "second double");
             e.ContinueRun();
             Equal(Phase.Over, e.Phase, "no continue after doubling");
+        }
+
+        // ---------- daily goals ----------
+
+        private static void GoalsPlan()
+        {
+            HashSet<string> shapes = new HashSet<string>();
+            for (int day = 739000; day < 739060; day++)
+            {
+                DailyGoals.Goal[] a = DailyGoals.Plan(day), b = DailyGoals.Plan(day);
+                Equal(DailyGoals.Count, a.Length, "three goals");
+                string shape = "";
+                for (int i = 0; i < a.Length; i++)
+                {
+                    Equal(a[i].Kind, b[i].Kind, "same kinds for the same day");
+                    Equal(a[i].Target, b[i].Target, "same targets for the same day");
+                    True(a[i].Target > 0 && a[i].Reward >= 10 && a[i].Reward <= 30, "sane target and reward");
+                    for (int k = 0; k < i; k++) True(a[k].Kind != a[i].Kind, "kinds differ within a day");
+                    shape += a[i].Kind + ":" + a[i].Target + ";";
+                }
+                shapes.Add(shape);
+            }
+            True(shapes.Count >= 20, "days differ from each other (" + shapes.Count + " shapes in 60 days)");
+        }
+
+        private static DailyGoals OpenGoals(string dir, int day)
+        {
+            foreach (FileWalletStorage earlier in opened) earlier.Flush();
+            FileWalletStorage storage = new FileWalletStorage(dir, "goals-v1.json");
+            opened.Add(storage);
+            return new DailyGoals(storage, day);
+        }
+
+        private static void GoalsProgress()
+        {
+            const int day = 739100;
+            string dir = TempDir();
+            DailyGoals goals = OpenGoals(dir, day);
+            int total = 0, possible = 0;
+            foreach (DailyGoals.Goal g in goals.Goals) possible += g.Reward;
+
+            // A continued attempt reports twice: 10 gates, then 12 in total. Only 12 gates and one attempt count.
+            goals.BeginRun();
+            total += goals.Report(day, 10, 3);
+            total += goals.Report(day, 12, 4);
+            foreach (DailyGoals.Goal g in goals.Goals)
+            {
+                int expected = g.Kind == DailyGoals.Gates ? 12 : g.Kind == DailyGoals.SingleRun ? 12 : g.Kind == DailyGoals.Leaves ? 4 : 1;
+                Equal(Math.Min(expected, g.Target), g.Progress, "progress of kind " + g.Kind);
+            }
+
+            // Relaunch on the same day keeps the progress.
+            DailyGoals reopened = OpenGoals(dir, day);
+            for (int i = 0; i < DailyGoals.Count; i++) Equal(goals.Goals[i].Progress, reopened.Goals[i].Progress, "progress survives a relaunch");
+
+            // Enough play to finish everything pays every goal exactly once, also across relaunches.
+            for (int run = 0; run < 12; run++)
+            {
+                reopened.BeginRun();
+                total += reopened.Report(day, 40, 10);
+            }
+            Equal(DailyGoals.Count, reopened.Completed, "all goals reached");
+            Equal(possible, total, "every goal paid once");
+            DailyGoals again = OpenGoals(dir, day);
+            again.BeginRun();
+            Equal(0, again.Report(day, 99, 99), "nothing is paid twice");
+
+            // The next day brings new goals with no progress.
+            DailyGoals tomorrow = OpenGoals(dir, day + 1);
+            Equal(0, tomorrow.Completed, "new day starts empty");
+            foreach (DailyGoals.Goal g in tomorrow.Goals) Equal(0, g.Progress, "new day progress");
+            True(again.Refresh(day + 1), "an open app notices the new day");
+            True(!again.Refresh(day + 1), "and only once");
         }
 
         // ---------- wallet ----------

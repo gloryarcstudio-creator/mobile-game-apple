@@ -32,7 +32,12 @@ namespace PipHop
         /// <summary>Smallest supported screen height in reference units (a 9:16 phone).</summary>
         private const float MinHeight = 693;
 
-        private FileWalletStorage storage;
+        public DailyGoals Goals { get; private set; }
+
+        private FileWalletStorage storage, goalsStorage;
+        // Feedback of the current attempt: the record to beat, and what the daily goals paid when it ended.
+        private int bestAtStart, goalReward;
+        private bool recordShown;
         private BackgroundView background;
         private FlightView flight;
         private RectTransform uiLayer, uiRoot, feedbackLayer;
@@ -61,8 +66,11 @@ namespace PipHop
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
             Config = AppConfig.Load();
-            storage = new FileWalletStorage(WalletDirectory(), "wallet-v1.json");
+            string directory = WalletDirectory();
+            storage = new FileWalletStorage(directory, "wallet-v1.json");
             Wallet = new Wallet(storage);
+            goalsStorage = new FileWalletStorage(directory, "goals-v1.json");
+            Goals = new DailyGoals(goalsStorage, Today());
             if (!Wallet.StorageHealthy) Debug.LogError("PipHop: wallet unreadable; paid delivery disabled. " + Wallet.LoadError);
             ReducedMotion = Wallet.ReducedMotion;
             TextAsset translations = Resources.Load<TextAsset>("Data/translations");
@@ -131,6 +139,8 @@ namespace PipHop
 #endif
             return Application.persistentDataPath;
         }
+
+        private static int Today() { return DailyGoals.DayOf(DateTime.Now); }
 
         private static string LanguageCode(SystemLanguage language)
         {
@@ -303,10 +313,12 @@ namespace PipHop
                 Engine.Pause();
                 Wallet.Save();
                 storage.Flush();
+                goalsStorage.Flush();
             }
             else
             {
                 Engine.ResetClock();
+                Goals.Refresh(Today());
                 if (!Config.QaMode) Store.Restore(false);
             }
             dirty = true;
@@ -317,6 +329,7 @@ namespace PipHop
             if (Wallet == null) return;
             Wallet.Save();
             storage.Flush();
+            goalsStorage.Flush();
         }
 
         // ---------- sound, haptics, messages ----------
@@ -363,6 +376,13 @@ namespace PipHop
                 Wallet.Save();
             }
             if (score > 0 && score % 25 == 0) Feedback(L.Format("milestone_format", score));
+            // Said once per attempt, at the moment the old record falls (not on a first-ever attempt).
+            if (!recordShown && bestAtStart > 0 && score > bestAtStart)
+            {
+                recordShown = true;
+                Feedback(L.Custom("Новый рекорд!", "New best!"));
+                Haptic();
+            }
         }
 
         void IGameEvents.Finished()
@@ -370,6 +390,12 @@ namespace PipHop
             Cue(endCue);
             Haptic();
             if (!Engine.Continued) Ads.Completed();
+            int reward = Goals.Report(Today(), Engine.Score, Engine.Leaves);
+            if (reward > 0)
+            {
+                goalReward += reward;
+                Wallet.Earn(reward);
+            }
             Wallet.Save();
         }
 
@@ -420,6 +446,7 @@ namespace PipHop
             string played = Engine.Phase == Phase.Ready ? null : Engine.World();
             route = RouteGame;
             Engine.Menu();
+            Goals.Refresh(Today());
             PickMenu(played);
             ResetShopScroll();
             dirty = true;
@@ -431,6 +458,10 @@ namespace PipHop
             byte[] bytes = new byte[8];
             seeds.NextBytes(bytes);
             Engine.Start(BitConverter.ToInt64(bytes, 0), Wallet.LastWorld);
+            Goals.BeginRun();
+            bestAtStart = Wallet.Best;
+            goalReward = 0;
+            recordShown = false;
             Wallet.LastWorld = Engine.StartWorld();
             Wallet.Save();
             Cue(liftCue);
@@ -455,6 +486,30 @@ namespace PipHop
                         new DialogButton(L.Custom("Остаться", "Stay"), null));
                     break;
             }
+            dirty = true;
+        }
+
+        private string GoalLine(DailyGoals.Goal goal)
+        {
+            string name;
+            switch (goal.Kind)
+            {
+                case DailyGoals.Gates: name = L.Custom("Пролёты за день", "Gates today"); break;
+                case DailyGoals.SingleRun: name = L.Custom("Пролёты за одну попытку", "Gates in one run"); break;
+                case DailyGoals.Leaves: name = L.Custom("Листики за день", "Leaves today"); break;
+                default: name = L.Custom("Попытки за день", "Runs today"); break;
+            }
+            string state = goal.Done ? L.Custom("готово", "done") : goal.Progress + " / " + goal.Target;
+            return name + ": " + state + "  ·  +" + goal.Reward;
+        }
+
+        private void OpenGoals()
+        {
+            Goals.Refresh(Today());
+            string text = "";
+            foreach (DailyGoals.Goal goal in Goals.Goals) text += (text.Length > 0 ? "\n" : "") + GoalLine(goal);
+            text += "\n\n" + L.Custom("Награда листиками начисляется сразу. Завтра будут новые цели.", "Leaves are paid at once. New goals arrive tomorrow.");
+            Dialogs.Alert(L.Custom("Цели дня", "Daily goals"), text, null, new DialogButton("OK", null, true));
             dirty = true;
         }
 
