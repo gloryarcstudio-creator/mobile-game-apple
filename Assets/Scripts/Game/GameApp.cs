@@ -36,7 +36,9 @@ namespace PipHop
 
         public Achievements Milestones { get; private set; }
 
-        private FileWalletStorage storage, goalsStorage, progressStorage;
+        public DayStreak Visits { get; private set; }
+
+        private FileWalletStorage storage, goalsStorage, progressStorage, streakStorage;
         /// <summary>Leaves paid for achievement steps when the current attempt ended.</summary>
         private int milestoneReward;
         // Feedback of the current attempt: the record to beat, and what the daily goals paid when it ended.
@@ -81,6 +83,8 @@ namespace PipHop
             Milestones = new Achievements(progressStorage, Wallet.Best);
             // A record brought from 1.7 already covers some steps; they are paid on the first launch.
             Wallet.Earn(Milestones.Claim());
+            streakStorage = new FileWalletStorage(directory, "streak-v1.json");
+            Visits = new DayStreak(streakStorage);
             if (!Wallet.StorageHealthy) Debug.LogError("PipHop: wallet unreadable; paid delivery disabled. " + Wallet.LoadError);
             ReducedMotion = Wallet.ReducedMotion;
             TextAsset translations = Resources.Load<TextAsset>("Data/translations");
@@ -104,7 +108,22 @@ namespace PipHop
             Art.PreloadCosmetics();
         }
 
-        private void Start() { Ads.Prepare(); }
+        private void Start()
+        {
+            Ads.Prepare();
+            GreetVisit();
+        }
+
+        /// <summary>The gift for the first visit of the day, shown on the menu only (never over a flight).</summary>
+        private void GreetVisit()
+        {
+            if (route != RouteGame || Engine.Phase != Phase.Ready || Dialogs.IsOpen) return;
+            int gift = Visits.Visit(Today());
+            if (gift <= 0) return;
+            Wallet.Earn(gift);
+            Dialogs.Alert(L.Format("visit_title_format", Visits.Days), L.Format("visit_gift_format", gift) + "\n" + L.T("Заходи каждый день, чтобы награда росла."), null, new DialogButton("OK", null, true));
+            dirty = true;
+        }
 
         private StoreService CreateStore()
         {
@@ -341,11 +360,13 @@ namespace PipHop
                 storage.Flush();
                 goalsStorage.Flush();
                 progressStorage.Flush();
+                streakStorage.Flush();
             }
             else
             {
                 Engine.ResetClock();
                 Goals.Refresh(Today());
+                GreetVisit();
                 if (!Config.QaMode) Store.Restore(false);
             }
             dirty = true;
@@ -358,6 +379,7 @@ namespace PipHop
             storage.Flush();
             goalsStorage.Flush();
             progressStorage.Flush();
+            streakStorage.Flush();
         }
 
         // ---------- sound, haptics, messages ----------
@@ -492,6 +514,7 @@ namespace PipHop
             PickMenu(played);
             ResetShopScroll();
             dirty = true;
+            GreetVisit();
         }
 
         private void StartRun()
