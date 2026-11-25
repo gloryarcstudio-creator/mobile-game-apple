@@ -157,6 +157,13 @@ namespace PipHop
             Ui.Panel(p, 68, y, 254, 94, Ui.Paper, 22);
             Ui.Paragraph(p, L.T(Engine.Continued ? "Продолжим? Коснись экрана" : "Коснись экрана"), 78, y + 34, 234, 20, Ui.Ink, true);
             Ui.Label(p, L.T("Каждое касание — прыжок вверх"), 195, y + 94 - 18, 12, Ui.Ink, false, true);
+            // Something to fly for: the daily goal that is closest to done.
+            DailyGoals.Goal goal = Engine.Continued ? null : Goals.Nearest;
+            if (goal != null)
+            {
+                Ui.Panel(p, 68, y + 104, 254, 34, Ui.Paper, 17);
+                Ui.Fitted(p, GoalLine(goal), 80, y + 104, 230, 34, 12, Ui.Ink, true);
+            }
         }
 
         private void BuildPaused()

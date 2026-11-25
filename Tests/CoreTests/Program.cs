@@ -407,6 +407,12 @@ namespace PipHop.CoreTests
                 Equal(Math.Min(expected, g.Target), g.Progress, "progress of kind " + g.Kind);
             }
 
+            // The goal shown before a flight is the unfinished one with the largest share done.
+            DailyGoals.Goal nearest = goals.Nearest;
+            True(nearest != null && !nearest.Done, "an unfinished goal is offered");
+            foreach (DailyGoals.Goal g in goals.Goals)
+                True(g.Done || (long)g.Progress * nearest.Target <= (long)nearest.Progress * g.Target, "no unfinished goal is closer than the offered one");
+
             // Relaunch on the same day keeps the progress.
             DailyGoals reopened = OpenGoals(dir, day);
             for (int i = 0; i < DailyGoals.Count; i++) Equal(goals.Goals[i].Progress, reopened.Goals[i].Progress, "progress survives a relaunch");
@@ -418,6 +424,7 @@ namespace PipHop.CoreTests
                 total += reopened.Report(day, 40, 10);
             }
             Equal(DailyGoals.Count, reopened.Completed, "all goals reached");
+            True(reopened.Nearest == null, "nothing is offered when the day is done");
             Equal(possible, total, "every goal paid once");
             DailyGoals again = OpenGoals(dir, day);
             again.BeginRun();
