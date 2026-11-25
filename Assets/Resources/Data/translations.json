@@ -236,7 +236,8 @@
     "Выполнено целей дня": "Выполнено целей дня",
     "ДОСТИЖЕНИЕ!": "ДОСТИЖЕНИЕ!",
     "все этапы пройдены": "все этапы пройдены",
-    "Листики за этапы начисляются сразу.": "Листики за этапы начисляются сразу."
+    "Листики за этапы начисляются сразу.": "Листики за этапы начисляются сразу.",
+    "Впритирку!": "Впритирку!"
   },
   "en": {
     "4 предмета в наборе": "4 items in the bundle",
@@ -475,7 +476,8 @@
     "Выполнено целей дня": "Daily goals completed",
     "ДОСТИЖЕНИЕ!": "ACHIEVEMENT!",
     "все этапы пройдены": "all steps done",
-    "Листики за этапы начисляются сразу.": "Leaves for each step are paid at once."
+    "Листики за этапы начисляются сразу.": "Leaves for each step are paid at once.",
+    "Впритирку!": "Close call!"
   },
   "cs": {
     "4 предмета в наборе": "4 předměty v balíčku",
@@ -714,7 +716,8 @@
     "Выполнено целей дня": "Splněné denní cíle",
     "ДОСТИЖЕНИЕ!": "ÚSPĚCH!",
     "все этапы пройдены": "všechny stupně splněny",
-    "Листики за этапы начисляются сразу.": "Lístky za každý stupeň dostaneš hned."
+    "Листики за этапы начисляются сразу.": "Lístky za každý stupeň dostaneš hned.",
+    "Впритирку!": "Těsně!"
   },
   "de": {
     "4 предмета в наборе": "4 Teile im Paket",
@@ -953,7 +956,8 @@
     "Выполнено целей дня": "Erreichte Tagesziele",
     "ДОСТИЖЕНИЕ!": "ERFOLG!",
     "все этапы пройдены": "alle Stufen geschafft",
-    "Листики за этапы начисляются сразу.": "Blätter für jede Stufe gibt es sofort."
+    "Листики за этапы начисляются сразу.": "Blätter für jede Stufe gibt es sofort.",
+    "Впритирку!": "Haarscharf!"
   },
   "fr": {
     "4 предмета в наборе": "4 objets dans le pack",
@@ -1192,7 +1196,8 @@
     "Выполнено целей дня": "Objectifs du jour atteints",
     "ДОСТИЖЕНИЕ!": "SUCCÈS !",
     "все этапы пройдены": "tous les paliers atteints",
-    "Листики за этапы начисляются сразу.": "Les feuilles de chaque palier sont versées tout de suite."
+    "Листики за этапы начисляются сразу.": "Les feuilles de chaque palier sont versées tout de suite.",
+    "Впритирку!": "De justesse !"
   },
   "es": {
     "4 предмета в наборе": "4 objetos en el paquete",
@@ -1431,7 +1436,8 @@
     "Выполнено целей дня": "Metas del día cumplidas",
     "ДОСТИЖЕНИЕ!": "¡LOGRO!",
     "все этапы пройдены": "todos los niveles completos",
-    "Листики за этапы начисляются сразу.": "Las hojas de cada nivel se entregan al instante."
+    "Листики за этапы начисляются сразу.": "Las hojas de cada nivel se entregan al instante.",
+    "Впритирку!": "¡Por los pelos!"
   },
   "it": {
     "4 предмета в наборе": "4 oggetti nel pacchetto",
@@ -1670,7 +1676,8 @@
     "Выполнено целей дня": "Obiettivi del giorno raggiunti",
     "ДОСТИЖЕНИЕ!": "TRAGUARDO!",
     "все этапы пройдены": "tutti i livelli completati",
-    "Листики за этапы начисляются сразу.": "Le foglie di ogni livello arrivano subito."
+    "Листики за этапы начисляются сразу.": "Le foglie di ogni livello arrivano subito.",
+    "Впритирку!": "Per un pelo!"
   },
   "pt-BR": {
     "4 предмета в наборе": "4 itens no pacote",
@@ -1909,7 +1916,8 @@
     "Выполнено целей дня": "Metas do dia cumpridas",
     "ДОСТИЖЕНИЕ!": "CONQUISTA!",
     "все этапы пройдены": "todas as etapas concluídas",
-    "Листики за этапы начисляются сразу.": "As folhas de cada etapa chegam na hora."
+    "Листики за этапы начисляются сразу.": "As folhas de cada etapa chegam na hora.",
+    "Впритирку!": "Por um triz!"
   },
   "pl": {
     "4 предмета в наборе": "4 przedmioty w pakiecie",
@@ -2148,7 +2156,8 @@
     "Выполнено целей дня": "Ukończone cele dnia",
     "ДОСТИЖЕНИЕ!": "OSIĄGNIĘCIE!",
     "все этапы пройдены": "wszystkie etapy ukończone",
-    "Листики за этапы начисляются сразу.": "Listki za każdy etap dostajesz od razu."
+    "Листики за этапы начисляются сразу.": "Listki za każdy etap dostajesz od razu.",
+    "Впритирку!": "O włos!"
   },
   "uk": {
     "4 предмета в наборе": "4 предмети в наборі",
@@ -2387,7 +2396,8 @@
     "Выполнено целей дня": "Виконано цілей дня",
     "ДОСТИЖЕНИЕ!": "ДОСЯГНЕННЯ!",
     "все этапы пройдены": "усі етапи пройдено",
-    "Листики за этапы начисляются сразу.": "Листочки за етапи нараховуються одразу."
+    "Листики за этапы начисляются сразу.": "Листочки за етапи нараховуються одразу.",
+    "Впритирку!": "Впритул!"
   },
   "tr": {
     "4 предмета в наборе": "Pakette 4 öğe",
@@ -2626,7 +2636,8 @@
     "Выполнено целей дня": "Tamamlanan günlük hedefler",
     "ДОСТИЖЕНИЕ!": "BAŞARI!",
     "все этапы пройдены": "tüm aşamalar tamam",
-    "Листики за этапы начисляются сразу.": "Her aşamanın yaprakları hemen verilir."
+    "Листики за этапы начисляются сразу.": "Her aşamanın yaprakları hemen verilir.",
+    "Впритирку!": "Kıl payı!"
   },
   "zh-Hans": {
     "4 предмета в наборе": "礼包内含4件物品",
@@ -2865,6 +2876,7 @@
     "Выполнено целей дня": "已完成的每日目标",
     "ДОСТИЖЕНИЕ!": "成就达成！",
     "все этапы пройдены": "全部阶段完成",
-    "Листики за этапы начисляются сразу.": "每个阶段的叶子立即到账。"
+    "Листики за этапы начисляются сразу.": "每个阶段的叶子立即到账。",
+    "Впритирку!": "好险！"
   }
 }
