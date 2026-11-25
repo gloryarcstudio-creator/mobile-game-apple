@@ -237,7 +237,10 @@
     "ДОСТИЖЕНИЕ!": "ДОСТИЖЕНИЕ!",
     "все этапы пройдены": "все этапы пройдены",
     "Листики за этапы начисляются сразу.": "Листики за этапы начисляются сразу.",
-    "Впритирку!": "Впритирку!"
+    "Впритирку!": "Впритирку!",
+    "visit_title_format": "День %lld подряд",
+    "visit_gift_format": "+%lld листиков за заход",
+    "Заходи каждый день, чтобы награда росла.": "Заходи каждый день, чтобы награда росла."
   },
   "en": {
     "4 предмета в наборе": "4 items in the bundle",
@@ -477,7 +480,10 @@
     "ДОСТИЖЕНИЕ!": "ACHIEVEMENT!",
     "все этапы пройдены": "all steps done",
     "Листики за этапы начисляются сразу.": "Leaves for each step are paid at once.",
-    "Впритирку!": "Close call!"
+    "Впритирку!": "Close call!",
+    "visit_title_format": "Day %lld in a row",
+    "visit_gift_format": "+%lld leaves for coming back",
+    "Заходи каждый день, чтобы награда росла.": "Come back every day to grow the gift."
   },
   "cs": {
     "4 предмета в наборе": "4 předměty v balíčku",
@@ -717,7 +723,10 @@
     "ДОСТИЖЕНИЕ!": "ÚSPĚCH!",
     "все этапы пройдены": "všechny stupně splněny",
     "Листики за этапы начисляются сразу.": "Lístky za každý stupeň dostaneš hned.",
-    "Впритирку!": "Těsně!"
+    "Впритирку!": "Těsně!",
+    "visit_title_format": "%lld. den v řadě",
+    "visit_gift_format": "+%lld lístků za návštěvu",
+    "Заходи каждый день, чтобы награда росла.": "Vrať se každý den a dárek poroste."
   },
   "de": {
     "4 предмета в наборе": "4 Teile im Paket",
@@ -957,7 +966,10 @@
     "ДОСТИЖЕНИЕ!": "ERFOLG!",
     "все этапы пройдены": "alle Stufen geschafft",
     "Листики за этапы начисляются сразу.": "Blätter für jede Stufe gibt es sofort.",
-    "Впритирку!": "Haarscharf!"
+    "Впритирку!": "Haarscharf!",
+    "visit_title_format": "Tag %lld in Folge",
+    "visit_gift_format": "+%lld Blätter für deinen Besuch",
+    "Заходи каждый день, чтобы награда росла.": "Komm jeden Tag wieder, dann wächst das Geschenk."
   },
   "fr": {
     "4 предмета в наборе": "4 objets dans le pack",
@@ -1197,7 +1209,10 @@
     "ДОСТИЖЕНИЕ!": "SUCCÈS !",
     "все этапы пройдены": "tous les paliers atteints",
     "Листики за этапы начисляются сразу.": "Les feuilles de chaque palier sont versées tout de suite.",
-    "Впритирку!": "De justesse !"
+    "Впритирку!": "De justesse !",
+    "visit_title_format": "Jour %lld d’affilée",
+    "visit_gift_format": "+%lld feuilles pour ta visite",
+    "Заходи каждый день, чтобы награда росла.": "Reviens chaque jour pour faire grandir le cadeau."
   },
   "es": {
     "4 предмета в наборе": "4 objetos en el paquete",
@@ -1437,7 +1452,10 @@
     "ДОСТИЖЕНИЕ!": "¡LOGRO!",
     "все этапы пройдены": "todos los niveles completos",
     "Листики за этапы начисляются сразу.": "Las hojas de cada nivel se entregan al instante.",
-    "Впритирку!": "¡Por los pelos!"
+    "Впритирку!": "¡Por los pelos!",
+    "visit_title_format": "Día %lld seguido",
+    "visit_gift_format": "+%lld hojas por volver",
+    "Заходи каждый день, чтобы награда росла.": "Vuelve cada día para que el regalo crezca."
   },
   "it": {
     "4 предмета в наборе": "4 oggetti nel pacchetto",
@@ -1677,7 +1695,10 @@
     "ДОСТИЖЕНИЕ!": "TRAGUARDO!",
     "все этапы пройдены": "tutti i livelli completati",
     "Листики за этапы начисляются сразу.": "Le foglie di ogni livello arrivano subito.",
-    "Впритирку!": "Per un pelo!"
+    "Впритирку!": "Per un pelo!",
+    "visit_title_format": "Giorno %lld di fila",
+    "visit_gift_format": "+%lld foglie per la visita",
+    "Заходи каждый день, чтобы награда росла.": "Torna ogni giorno per far crescere il regalo."
   },
   "pt-BR": {
     "4 предмета в наборе": "4 itens no pacote",
@@ -1917,7 +1938,10 @@
     "ДОСТИЖЕНИЕ!": "CONQUISTA!",
     "все этапы пройдены": "todas as etapas concluídas",
     "Листики за этапы начисляются сразу.": "As folhas de cada etapa chegam na hora.",
-    "Впритирку!": "Por um triz!"
+    "Впритирку!": "Por um triz!",
+    "visit_title_format": "Dia %lld seguido",
+    "visit_gift_format": "+%lld folhas pela visita",
+    "Заходи каждый день, чтобы награда росла.": "Volte todo dia para o presente crescer."
   },
   "pl": {
     "4 предмета в наборе": "4 przedmioty w pakiecie",
@@ -2157,7 +2181,10 @@
     "ДОСТИЖЕНИЕ!": "OSIĄGNIĘCIE!",
     "все этапы пройдены": "wszystkie etapy ukończone",
     "Листики за этапы начисляются сразу.": "Listki za każdy etap dostajesz od razu.",
-    "Впритирку!": "O włos!"
+    "Впритирку!": "O włos!",
+    "visit_title_format": "Dzień %lld z rzędu",
+    "visit_gift_format": "+%lld listków za wizytę",
+    "Заходи каждый день, чтобы награда росла.": "Wracaj codziennie, a prezent będzie rósł."
   },
   "uk": {
     "4 предмета в наборе": "4 предмети в наборі",
@@ -2397,7 +2424,10 @@
     "ДОСТИЖЕНИЕ!": "ДОСЯГНЕННЯ!",
     "все этапы пройдены": "усі етапи пройдено",
     "Листики за этапы начисляются сразу.": "Листочки за етапи нараховуються одразу.",
-    "Впритирку!": "Впритул!"
+    "Впритирку!": "Впритул!",
+    "visit_title_format": "День %lld поспіль",
+    "visit_gift_format": "+%lld листочків за візит",
+    "Заходи каждый день, чтобы награда росла.": "Заходь щодня, щоб нагорода зростала."
   },
   "tr": {
     "4 предмета в наборе": "Pakette 4 öğe",
@@ -2637,7 +2667,10 @@
     "ДОСТИЖЕНИЕ!": "BAŞARI!",
     "все этапы пройдены": "tüm aşamalar tamam",
     "Листики за этапы начисляются сразу.": "Her aşamanın yaprakları hemen verilir.",
-    "Впритирку!": "Kıl payı!"
+    "Впритирку!": "Kıl payı!",
+    "visit_title_format": "Üst üste %lld. gün",
+    "visit_gift_format": "Ziyaretin için +%lld yaprak",
+    "Заходи каждый день, чтобы награда росла.": "Her gün gel, hediye büyüsün."
   },
   "zh-Hans": {
     "4 предмета в наборе": "礼包内含4件物品",
@@ -2877,6 +2910,9 @@
     "ДОСТИЖЕНИЕ!": "成就达成！",
     "все этапы пройдены": "全部阶段完成",
     "Листики за этапы начисляются сразу.": "每个阶段的叶子立即到账。",
-    "Впритирку!": "好险！"
+    "Впритирку!": "好险！",
+    "visit_title_format": "连续第 %lld 天",
+    "visit_gift_format": "回访奖励 +%lld 片叶子",
+    "Заходи каждый день, чтобы награда росла.": "每天回来，奖励会越来越多。"
   }
 }

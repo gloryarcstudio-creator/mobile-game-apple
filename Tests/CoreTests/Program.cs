@@ -40,6 +40,7 @@ namespace PipHop.CoreTests
             Run("daily goals: plan is stable and varied", GoalsPlan);
             Run("daily goals: progress, single payout, continue, new day", GoalsProgress);
             Run("achievements: steps pay once, continue, relaunch, 1.7 record", AchievementsProgress);
+            Run("day streak: grows, caps, resets, survives relaunch", DayStreakGifts);
             Run("translations load for every language", Translations);
             Console.WriteLine();
             Console.WriteLine(failures == 0 ? "ALL PASSED (" + checks + " checks)" : failures + " TEST(S) FAILED");
@@ -485,6 +486,35 @@ namespace PipHop.CoreTests
             Equal(0, veteran.Claim(), "and only once");
         }
 
+        // ---------- day streak ----------
+
+        private static DayStreak OpenStreak(string dir)
+        {
+            foreach (FileWalletStorage earlier in opened) earlier.Flush();
+            FileWalletStorage storage = new FileWalletStorage(dir, "streak-v1.json");
+            opened.Add(storage);
+            return new DayStreak(storage);
+        }
+
+        private static void DayStreakGifts()
+        {
+            string dir = TempDir();
+            DayStreak s = OpenStreak(dir);
+            Equal(5, s.Visit(739200), "first day");
+            Equal(0, s.Visit(739200), "only once a day");
+            Equal(10, s.Visit(739201), "second day in a row");
+            s = OpenStreak(dir);
+            Equal(2, s.Days, "streak survives a relaunch");
+            Equal(0, s.Visit(739201), "still only once a day after a relaunch");
+            int[] expected = { 15, 20, 25, 30, 40, 40, 40 };
+            for (int i = 0; i < expected.Length; i++) Equal(expected[i], s.Visit(739202 + i), "day " + (3 + i));
+            Equal(0, s.Visit(739100), "a clock moved back gives nothing");
+            Equal(9, s.Days, "and keeps the streak");
+            Equal(5, s.Visit(739220), "a missed day starts again");
+            Equal(1, s.Days, "from the first step");
+            True(new DayStreak(null).Visit(5) == 5, "works without storage");
+        }
+
         // ---------- wallet ----------
 
         private static string TempDir()
@@ -619,10 +649,12 @@ namespace PipHop.CoreTests
                 if (language != "ru") True(l.T("Играть") != "Играть", language + " translates Play");
                 True(l.Format("best_format", 17).Contains("17"), language + " best_format");
                 True(!l.Format("streak_format", 3).Contains("%"), language + " streak_format");
+                True(l.Format("visit_title_format", 4).Contains("4") && !l.Format("visit_title_format", 4).Contains("%"), language + " visit_title_format");
+                True(l.Format("visit_gift_format", 25).Contains("25") && !l.Format("visit_gift_format", 25).Contains("%"), language + " visit_gift_format");
                 // "готово" is left out: the Ukrainian word is spelled the same as the Russian key.
                 if (language != "ru")
                     foreach (string key in new[] { "Цели", "Цели дня", "Пролёты за день", "Пролёты за одну попытку", "Листики за день", "Попытки за день", "Новый рекорд!", "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА", "НОВЫЙ РЕКОРД!",
-                        "Впритирку!", "Достижения", "Всего пролётов", "Лучшая попытка", "Всего листиков", "Всего попыток", "Выполнено целей дня", "ДОСТИЖЕНИЕ!", "все этапы пройдены" })
+                        "Впритирку!", "Заходи каждый день, чтобы награда росла.", "Достижения", "Всего пролётов", "Лучшая попытка", "Всего листиков", "Всего попыток", "Выполнено целей дня", "ДОСТИЖЕНИЕ!", "все этапы пройдены" })
                         True(l.T(key) != key, language + " translates " + key);
             }
             Equal("Best: 17", new L10n(json, "en").Format("best_format", 17), "english format");
