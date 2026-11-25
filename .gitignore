@@ -1,0 +1,46 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.csproj
+!Tests/CoreTests/CoreTests.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.unityproj
+*.pdb
+*.mdb
+*.apk
+*.aab
+*.ipa
+sysinfo.txt
+crashlytics-build.properties
+
+# .NET test output
+Tests/**/bin/
+Tests/**/obj/
+
+# Signing material and local secrets: never commit
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.p8
+.env
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vs/
+.vscode/
+node_modules/
