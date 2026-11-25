@@ -191,6 +191,28 @@ namespace PipHop.Core
             }
         }
 
+        /// <summary>
+        /// The unfinished goal that is closest to completion (by share of its target; the earlier one on a
+        /// tie), or null when every goal of the day is done.
+        /// </summary>
+        public Goal Nearest
+        {
+            get
+            {
+                lock (gate)
+                {
+                    Goal best = null;
+                    foreach (Goal goal in Goals)
+                    {
+                        if (goal.Done) continue;
+                        // Compare progress/target as cross products to stay in integers.
+                        if (best == null || (long)goal.Progress * best.Target > (long)best.Progress * goal.Target) best = goal;
+                    }
+                    return best;
+                }
+            }
+        }
+
         /// <summary>How many of today's goals have been paid.</summary>
         public int PaidCount
         {
