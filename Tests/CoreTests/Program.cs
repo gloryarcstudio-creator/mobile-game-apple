@@ -529,6 +529,9 @@ namespace PipHop.CoreTests
                 if (language != "ru") True(l.T("Играть") != "Играть", language + " translates Play");
                 True(l.Format("best_format", 17).Contains("17"), language + " best_format");
                 True(!l.Format("streak_format", 3).Contains("%"), language + " streak_format");
+                if (language != "ru")
+                    foreach (string key in new[] { "Цели", "Цели дня", "Пролёты за день", "Пролёты за одну попытку", "Листики за день", "Попытки за день", "готово", "Новый рекорд!", "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА", "НОВЫЙ РЕКОРД!" })
+                        True(l.T(key) != key, language + " translates " + key);
             }
             Equal("Best: 17", new L10n(json, "en").Format("best_format", 17), "english format");
             Equal("Рекорд: 5", new L10n(json, "ru").Format("best_format", 5), "russian format");

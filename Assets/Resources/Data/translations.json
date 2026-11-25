@@ -217,7 +217,17 @@
     "Выбранный эффект сопровождает полёт. Пейзажи и препятствия меняются автоматически.": "Выбранный эффект сопровождает полёт. Пейзажи и препятствия меняются автоматически.",
     "Ледяное яблоко, колпак, тёплые наушники, снежный след, крылья и мягкий снег.": "Ледяное яблоко, колпак, тёплые наушники, снежный след, крылья и мягкий снег.",
     "Космическое яблоко, корона, нимб, звёздный след, крылья и светлячки.": "Космическое яблоко, корона, нимб, звёздный след, крылья и светлячки.",
-    "Погода локации": "Погода локации"
+    "Погода локации": "Погода локации",
+    "Цели": "Цели",
+    "Цели дня": "Цели дня",
+    "Пролёты за день": "Пролёты за день",
+    "Пролёты за одну попытку": "Пролёты за одну попытку",
+    "Листики за день": "Листики за день",
+    "Попытки за день": "Попытки за день",
+    "готово": "готово",
+    "Награда листиками начисляется сразу. Завтра будут новые цели.": "Награда листиками начисляется сразу. Завтра будут новые цели.",
+    "Новый рекорд!": "Новый рекорд!",
+    "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА": "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА"
   },
   "en": {
     "4 предмета в наборе": "4 items in the bundle",
@@ -437,7 +447,17 @@
     "Выбранный эффект сопровождает полёт. Пейзажи и препятствия меняются автоматически.": "Your chosen effect accompanies the flight. Landscapes and obstacles change automatically.",
     "Ледяное яблоко, колпак, тёплые наушники, снежный след, крылья и мягкий снег.": "Ice apple, wizard hat, cozy earmuffs, snow trail, wings and soft snowfall.",
     "Космическое яблоко, корона, нимб, звёздный след, крылья и светлячки.": "Cosmic apple, crown, halo, star trail, wings and fireflies.",
-    "Погода локации": "World weather"
+    "Погода локации": "World weather",
+    "Цели": "Goals",
+    "Цели дня": "Daily goals",
+    "Пролёты за день": "Gates today",
+    "Пролёты за одну попытку": "Gates in one run",
+    "Листики за день": "Leaves today",
+    "Попытки за день": "Runs today",
+    "готово": "done",
+    "Награда листиками начисляется сразу. Завтра будут новые цели.": "Leaves are paid at once. New goals arrive tomorrow.",
+    "Новый рекорд!": "New best!",
+    "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА": "DAILY GOAL DONE"
   },
   "cs": {
     "4 предмета в наборе": "4 předměty v balíčku",
@@ -657,7 +677,17 @@
     "Выбранный эффект сопровождает полёт. Пейзажи и препятствия меняются автоматически.": "Zvolený efekt tě provází letem. Krajiny a překážky se mění automaticky.",
     "Ледяное яблоко, колпак, тёплые наушники, снежный след, крылья и мягкий снег.": "Ledové jablko, čepice kouzelníka, teplé klapky, sněhová stopa, křídla a sněžení.",
     "Космическое яблоко, корона, нимб, звёздный след, крылья и светлячки.": "Kosmické jablko, koruna, svatozář, hvězdná stopa, křídla a světlušky.",
-    "Погода локации": "Počasí lokace"
+    "Погода локации": "Počasí lokace",
+    "Цели": "Cíle",
+    "Цели дня": "Denní cíle",
+    "Пролёты за день": "Průlety za den",
+    "Пролёты за одну попытку": "Průlety na jeden pokus",
+    "Листики за день": "Lístky za den",
+    "Попытки за день": "Pokusy za den",
+    "готово": "hotovo",
+    "Награда листиками начисляется сразу. Завтра будут новые цели.": "Lístky dostaneš hned. Zítra přijdou nové cíle.",
+    "Новый рекорд!": "Nový rekord!",
+    "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА": "DENNÍ CÍL SPLNĚN"
   },
   "de": {
     "4 предмета в наборе": "4 Teile im Paket",
@@ -877,7 +907,17 @@
     "Выбранный эффект сопровождает полёт. Пейзажи и препятствия меняются автоматически.": "Dein Effekt begleitet den Flug. Landschaften und Hindernisse wechseln automatisch.",
     "Ледяное яблоко, колпак, тёплые наушники, снежный след, крылья и мягкий снег.": "Eisapfel, Zauberhut, Ohrenschützer, Schneespur, Flügel und sanfter Schnee.",
     "Космическое яблоко, корона, нимб, звёздный след, крылья и светлячки.": "Weltraumapfel, Krone, Halo, Sternenspur, Flügel und Glühwürmchen.",
-    "Погода локации": "Wetter der Welt"
+    "Погода локации": "Wetter der Welt",
+    "Цели": "Ziele",
+    "Цели дня": "Tagesziele",
+    "Пролёты за день": "Tore heute",
+    "Пролёты за одну попытку": "Tore in einem Versuch",
+    "Листики за день": "Blätter heute",
+    "Попытки за день": "Versuche heute",
+    "готово": "fertig",
+    "Награда листиками начисляется сразу. Завтра будут новые цели.": "Blätter gibt es sofort. Morgen warten neue Ziele.",
+    "Новый рекорд!": "Neuer Rekord!",
+    "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА": "TAGESZIEL GESCHAFFT"
   },
   "fr": {
     "4 предмета в наборе": "4 objets dans le pack",
@@ -1097,7 +1137,17 @@
     "Выбранный эффект сопровождает полёт. Пейзажи и препятствия меняются автоматически.": "Ton effet accompagne le vol. Paysages et obstacles changent automatiquement.",
     "Ледяное яблоко, колпак, тёплые наушники, снежный след, крылья и мягкий снег.": "Pomme glacée, chapeau magique, cache-oreilles, traînée de neige, ailes et neige douce.",
     "Космическое яблоко, корона, нимб, звёздный след, крылья и светлячки.": "Pomme cosmique, couronne, halo, traînée étoilée, ailes et lucioles.",
-    "Погода локации": "Météo du monde"
+    "Погода локации": "Météo du monde",
+    "Цели": "Objectifs",
+    "Цели дня": "Objectifs du jour",
+    "Пролёты за день": "Passages aujourd’hui",
+    "Пролёты за одну попытку": "Passages en un essai",
+    "Листики за день": "Feuilles aujourd’hui",
+    "Попытки за день": "Essais aujourd’hui",
+    "готово": "terminé",
+    "Награда листиками начисляется сразу. Завтра будут новые цели.": "Les feuilles sont versées tout de suite. Nouveaux objectifs demain.",
+    "Новый рекорд!": "Nouveau record !",
+    "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА": "OBJECTIF DU JOUR ATTEINT"
   },
   "es": {
     "4 предмета в наборе": "4 objetos en el paquete",
@@ -1317,7 +1367,17 @@
     "Выбранный эффект сопровождает полёт. Пейзажи и препятствия меняются автоматически.": "Tu efecto acompaña el vuelo. Paisajes y obstáculos cambian automáticamente.",
     "Ледяное яблоко, колпак, тёплые наушники, снежный след, крылья и мягкий снег.": "Manzana helada, gorro mágico, orejeras, estela de nieve, alas y nevada suave.",
     "Космическое яблоко, корона, нимб, звёздный след, крылья и светлячки.": "Manzana cósmica, corona, halo, estela de estrellas, alas y luciérnagas.",
-    "Погода локации": "Clima del mundo"
+    "Погода локации": "Clima del mundo",
+    "Цели": "Metas",
+    "Цели дня": "Metas del día",
+    "Пролёты за день": "Pasos de hoy",
+    "Пролёты за одну попытку": "Pasos en un intento",
+    "Листики за день": "Hojas de hoy",
+    "Попытки за день": "Intentos de hoy",
+    "готово": "hecho",
+    "Награда листиками начисляется сразу. Завтра будут новые цели.": "Las hojas se entregan al instante. Mañana habrá metas nuevas.",
+    "Новый рекорд!": "¡Nuevo récord!",
+    "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА": "META DEL DÍA CUMPLIDA"
   },
   "it": {
     "4 предмета в наборе": "4 oggetti nel pacchetto",
@@ -1537,7 +1597,17 @@
     "Выбранный эффект сопровождает полёт. Пейзажи и препятствия меняются автоматически.": "L’effetto scelto accompagna il volo. Paesaggi e ostacoli cambiano automaticamente.",
     "Ледяное яблоко, колпак, тёплые наушники, снежный след, крылья и мягкий снег.": "Mela ghiacciata, cappello magico, paraorecchie, scia di neve, ali e neve soffice.",
     "Космическое яблоко, корона, нимб, звёздный след, крылья и светлячки.": "Mela cosmica, corona, aureola, scia stellare, ali e lucciole.",
-    "Погода локации": "Meteo del mondo"
+    "Погода локации": "Meteo del mondo",
+    "Цели": "Obiettivi",
+    "Цели дня": "Obiettivi del giorno",
+    "Пролёты за день": "Passaggi di oggi",
+    "Пролёты за одну попытку": "Passaggi in un tentativo",
+    "Листики за день": "Foglie di oggi",
+    "Попытки за день": "Tentativi di oggi",
+    "готово": "fatto",
+    "Награда листиками начисляется сразу. Завтра будут новые цели.": "Le foglie arrivano subito. Domani nuovi obiettivi.",
+    "Новый рекорд!": "Nuovo record!",
+    "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА": "OBIETTIVO DEL GIORNO RAGGIUNTO"
   },
   "pt-BR": {
     "4 предмета в наборе": "4 itens no pacote",
@@ -1757,7 +1827,17 @@
     "Выбранный эффект сопровождает полёт. Пейзажи и препятствия меняются автоматически.": "O efeito escolhido acompanha o voo. Cenários e obstáculos mudam automaticamente.",
     "Ледяное яблоко, колпак, тёплые наушники, снежный след, крылья и мягкий снег.": "Maçã gelada, chapéu mágico, protetores de orelha, rastro de neve, asas e neve suave.",
     "Космическое яблоко, корона, нимб, звёздный след, крылья и светлячки.": "Maçã cósmica, coroa, halo, rastro estelar, asas e vagalumes.",
-    "Погода локации": "Clima do mundo"
+    "Погода локации": "Clima do mundo",
+    "Цели": "Metas",
+    "Цели дня": "Metas do dia",
+    "Пролёты за день": "Passagens hoje",
+    "Пролёты за одну попытку": "Passagens em uma tentativa",
+    "Листики за день": "Folhas hoje",
+    "Попытки за день": "Tentativas hoje",
+    "готово": "feito",
+    "Награда листиками начисляется сразу. Завтра будут новые цели.": "As folhas chegam na hora. Amanhã tem metas novas.",
+    "Новый рекорд!": "Novo recorde!",
+    "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА": "META DO DIA CUMPRIDA"
   },
   "pl": {
     "4 предмета в наборе": "4 przedmioty w pakiecie",
@@ -1977,7 +2057,17 @@
     "Выбранный эффект сопровождает полёт. Пейзажи и препятствия меняются автоматически.": "Wybrany efekt towarzyszy lotowi. Krajobrazy i przeszkody zmieniają się automatycznie.",
     "Ледяное яблоко, колпак, тёплые наушники, снежный след, крылья и мягкий снег.": "Lodowe jabłko, czapka czarodzieja, nauszniki, śnieżny ślad, skrzydła i lekki śnieg.",
     "Космическое яблоко, корона, нимб, звёздный след, крылья и светлячки.": "Kosmiczne jabłko, korona, aureola, gwiezdny ślad, skrzydła i świetliki.",
-    "Погода локации": "Pogoda krainy"
+    "Погода локации": "Pogoda krainy",
+    "Цели": "Cele",
+    "Цели дня": "Cele dnia",
+    "Пролёты за день": "Przeloty dzisiaj",
+    "Пролёты за одну попытку": "Przeloty w jednej próbie",
+    "Листики за день": "Listki dzisiaj",
+    "Попытки за день": "Próby dzisiaj",
+    "готово": "gotowe",
+    "Награда листиками начисляется сразу. Завтра будут новые цели.": "Listki dostajesz od razu. Jutro będą nowe cele.",
+    "Новый рекорд!": "Nowy rekord!",
+    "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА": "CEL DNIA OSIĄGNIĘTY"
   },
   "uk": {
     "4 предмета в наборе": "4 предмети в наборі",
@@ -2197,7 +2287,17 @@
     "Выбранный эффект сопровождает полёт. Пейзажи и препятствия меняются автоматически.": "Обраний ефект супроводжує політ. Краєвиди й перешкоди змінюються автоматично.",
     "Ледяное яблоко, колпак, тёплые наушники, снежный след, крылья и мягкий снег.": "Крижане яблуко, ковпак, теплі навушники, сніговий слід, крила та м’який сніг.",
     "Космическое яблоко, корона, нимб, звёздный след, крылья и светлячки.": "Космічне яблуко, корона, німб, зоряний слід, крила та світлячки.",
-    "Погода локации": "Погода локації"
+    "Погода локации": "Погода локації",
+    "Цели": "Цілі",
+    "Цели дня": "Цілі дня",
+    "Пролёты за день": "Прольоти за день",
+    "Пролёты за одну попытку": "Прольоти за одну спробу",
+    "Листики за день": "Листочки за день",
+    "Попытки за день": "Спроби за день",
+    "готово": "готово",
+    "Награда листиками начисляется сразу. Завтра будут новые цели.": "Листочки нараховуються одразу. Завтра будуть нові цілі.",
+    "Новый рекорд!": "Новий рекорд!",
+    "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА": "ЦІЛЬ ДНЯ ВИКОНАНО"
   },
   "tr": {
     "4 предмета в наборе": "Pakette 4 öğe",
@@ -2417,7 +2517,17 @@
     "Выбранный эффект сопровождает полёт. Пейзажи и препятствия меняются автоматически.": "Seçtiğin efekt uçuşa eşlik eder. Manzaralar ve engeller otomatik değişir.",
     "Ледяное яблоко, колпак, тёплые наушники, снежный след, крылья и мягкий снег.": "Buz elması, büyücü şapkası, sıcak kulaklık, kar izi, kanatlar ve hafif kar.",
     "Космическое яблоко, корона, нимб, звёздный след, крылья и светлячки.": "Kozmik elma, taç, hale, yıldız izi, kanatlar ve ateş böcekleri.",
-    "Погода локации": "Dünyanın havası"
+    "Погода локации": "Dünyanın havası",
+    "Цели": "Hedefler",
+    "Цели дня": "Günün hedefleri",
+    "Пролёты за день": "Bugünkü geçişler",
+    "Пролёты за одну попытку": "Tek denemede geçişler",
+    "Листики за день": "Bugünkü yapraklar",
+    "Попытки за день": "Bugünkü denemeler",
+    "готово": "tamam",
+    "Награда листиками начисляется сразу. Завтра будут новые цели.": "Yapraklar hemen verilir. Yarın yeni hedefler gelir.",
+    "Новый рекорд!": "Yeni rekor!",
+    "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА": "GÜNÜN HEDEFİ TAMAM"
   },
   "zh-Hans": {
     "4 предмета в наборе": "礼包内含4件物品",
@@ -2637,6 +2747,16 @@
     "Выбранный эффект сопровождает полёт. Пейзажи и препятствия меняются автоматически.": "所选效果将伴随飞行。场景和障碍会自动变化。",
     "Ледяное яблоко, колпак, тёплые наушники, снежный след, крылья и мягкий снег.": "冰晶苹果、魔法帽、保暖耳罩、雪花尾迹、翅膀和轻柔飘雪。",
     "Космическое яблоко, корона, нимб, звёздный след, крылья и светлячки.": "宇宙苹果、皇冠、光环、星光尾迹、翅膀和萤火虫。",
-    "Погода локации": "场景天气"
+    "Погода локации": "场景天气",
+    "Цели": "目标",
+    "Цели дня": "每日目标",
+    "Пролёты за день": "今日穿越",
+    "Пролёты за одну попытку": "单次穿越",
+    "Листики за день": "今日叶子",
+    "Попытки за день": "今日次数",
+    "готово": "完成",
+    "Награда листиками начисляется сразу. Завтра будут новые цели.": "叶子立即到账。明天会有新目标。",
+    "Новый рекорд!": "新纪录！",
+    "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА": "每日目标达成"
   }
 }

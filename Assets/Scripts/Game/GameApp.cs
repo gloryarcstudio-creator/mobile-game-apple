@@ -40,7 +40,9 @@ namespace PipHop
         private bool recordShown;
         private BackgroundView background;
         private FlightView flight;
-        private RectTransform uiLayer, uiRoot, feedbackLayer;
+        private RectTransform stageRoot, uiLayer, uiRoot, feedbackLayer;
+        /// <summary>1 at the moment of a crash, falling to 0 while the picture shakes.</summary>
+        private float shake;
         private RectMask2D stageMask;
         private AudioSource speaker;
         private AudioClip liftCue, ringCue, endCue;
@@ -189,6 +191,7 @@ namespace PipHop
             stage.anchoredPosition = Vector2.zero;
             stage.sizeDelta = new Vector2(390, 0);
             stageMask = stage.gameObject.AddComponent<RectMask2D>();
+            stageRoot = stage;
 
             background = BackgroundView.Create(stage, Art, FoliagePoses.Load());
             flight = FlightView.Create(stage, Art);
@@ -254,6 +257,21 @@ namespace PipHop
                 if (feedbackLeft <= 0) { Destroy(feedbackBox); feedbackBox = null; }
             }
             Dialogs.Tick(dt);
+            Shake(dt);
+        }
+
+        /// <summary>
+        /// A short jolt of the whole picture after a crash. The stage is enlarged a little while it moves so
+        /// that its edges never come into view.
+        /// </summary>
+        private void Shake(float dt)
+        {
+            if (shake <= 0) return;
+            shake = Mathf.Max(0, shake - dt * 3.2f);
+            float strength = shake * shake, t = Time.unscaledTime;
+            stageRoot.anchoredPosition = new Vector2(Mathf.Sin(t * 71) * 5 * strength, Mathf.Cos(t * 53) * 4 * strength);
+            float scale = 1 + .035f * strength;
+            stageRoot.localScale = new Vector3(scale, scale, 1);
         }
 
         private string DesiredWorld()
@@ -380,7 +398,7 @@ namespace PipHop
             if (!recordShown && bestAtStart > 0 && score > bestAtStart)
             {
                 recordShown = true;
-                Feedback(L.Custom("Новый рекорд!", "New best!"));
+                Feedback(L.T("Новый рекорд!"));
                 Haptic();
             }
         }
@@ -389,6 +407,7 @@ namespace PipHop
         {
             Cue(endCue);
             Haptic();
+            if (!Wallet.ReducedMotion) shake = 1;
             if (!Engine.Continued) Ads.Completed();
             int reward = Goals.Report(Today(), Engine.Score, Engine.Leaves);
             if (reward > 0)
@@ -494,12 +513,12 @@ namespace PipHop
             string name;
             switch (goal.Kind)
             {
-                case DailyGoals.Gates: name = L.Custom("Пролёты за день", "Gates today"); break;
-                case DailyGoals.SingleRun: name = L.Custom("Пролёты за одну попытку", "Gates in one run"); break;
-                case DailyGoals.Leaves: name = L.Custom("Листики за день", "Leaves today"); break;
-                default: name = L.Custom("Попытки за день", "Runs today"); break;
+                case DailyGoals.Gates: name = L.T("Пролёты за день"); break;
+                case DailyGoals.SingleRun: name = L.T("Пролёты за одну попытку"); break;
+                case DailyGoals.Leaves: name = L.T("Листики за день"); break;
+                default: name = L.T("Попытки за день"); break;
             }
-            string state = goal.Done ? L.Custom("готово", "done") : goal.Progress + " / " + goal.Target;
+            string state = goal.Done ? L.T("готово") : goal.Progress + " / " + goal.Target;
             return name + ": " + state + "  ·  +" + goal.Reward;
         }
 
@@ -508,8 +527,8 @@ namespace PipHop
             Goals.Refresh(Today());
             string text = "";
             foreach (DailyGoals.Goal goal in Goals.Goals) text += (text.Length > 0 ? "\n" : "") + GoalLine(goal);
-            text += "\n\n" + L.Custom("Награда листиками начисляется сразу. Завтра будут новые цели.", "Leaves are paid at once. New goals arrive tomorrow.");
-            Dialogs.Alert(L.Custom("Цели дня", "Daily goals"), text, null, new DialogButton("OK", null, true));
+            text += "\n\n" + L.T("Награда листиками начисляется сразу. Завтра будут новые цели.");
+            Dialogs.Alert(L.T("Цели дня"), text, null, new DialogButton("OK", null, true));
             dirty = true;
         }
 
