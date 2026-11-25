@@ -28,6 +28,14 @@ namespace PipHop.Core
         public Phase Phase = Phase.Ready;
         public double Height = 844, Y = 430, PreviousY = 430, Velocity, Distance, PreviousDistance, Pace = 118;
         public int Score, Leaves, Streak, CompletedRounds;
+        /// <summary>A gate counts as a close call when Pip came nearer than this to one of its logs.</summary>
+        public const double CloseMargin = 8;
+        /// <summary>
+        /// Observation only, never read by the simulation: the smallest distance between Pip and the edges of
+        /// the gap while flying through the gate passed last, and the number of close calls in this attempt.
+        /// </summary>
+        public double LastClearance = double.PositiveInfinity;
+        public int CloseCalls;
         public bool Continued, Doubled;
         public readonly List<Gate> Gates = new List<Gate>();
         public double Interpolation, FrameDuration;
@@ -64,6 +72,8 @@ namespace PipHop.Core
         {
             journey = new Journey(seed, previousStart);
             Score = Leaves = Streak = 0;
+            CloseCalls = 0;
+            LastClearance = double.PositiveInfinity;
             Continued = Doubled = false;
             course = new Course(seed ^ 0x72dcd8ae56111235L);
             Pace = Speed(0);
@@ -199,6 +209,11 @@ namespace PipHop.Core
                 Gate g = Gates[n];
                 double x = g.WorldX - Distance;
                 if (HitsLog(x, g, false) || HitsLog(x, g, true)) { Crash(); return; }
+                if (PipX >= x && PipX <= x + Width)
+                {
+                    double clearance = Clearance(Y, g.Bottom, g.Top);
+                    if (clearance < g.Clearance) g.Clearance = clearance;
+                }
                 double dx = PipX - (x + 40), dy = Y - g.LeafY;
                 if (!g.Collected && dx * dx + dy * dy < 26.5 * 26.5)
                 {
@@ -212,6 +227,8 @@ namespace PipHop.Core
                 if (!g.Passed && x + 80 < PipX - Radius)
                 {
                     g.Passed = true;
+                    LastClearance = g.Clearance;
+                    if (LastClearance < CloseMargin) CloseCalls++;
                     if (!g.Collected) { Streak = 0; if (Events != null) Events.Missed(); }
                     Score++;
                     if (Events != null) Events.Score(Score);
@@ -271,6 +288,12 @@ namespace PipHop.Core
             Streak = 0;
             if (!Continued) CompletedRounds++;
             if (Events != null) Events.Finished();
+        }
+
+        /// <summary>Free space between Pip at height y and the nearer edge of a gap (negative when overlapping).</summary>
+        public static double Clearance(double y, double bottom, double top)
+        {
+            return Math.Min(y - Radius - bottom, top - y - Radius);
         }
 
         public static bool CircleRect(double x, double y, double r, double rx, double ry, double w, double h)
@@ -387,6 +410,8 @@ namespace PipHop.Core
             public double WorldX, Bottom, Top, LeafY;
             public readonly int Variant;
             public bool Passed, Collected;
+            /// <summary>Smallest clearance seen while Pip was inside the gate (observation only).</summary>
+            public double Clearance = double.PositiveInfinity;
 
             internal Gate(double x, Plan p, int v)
             {

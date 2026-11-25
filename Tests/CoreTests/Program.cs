@@ -29,6 +29,7 @@ namespace PipHop.CoreTests
             Run("new run and background pause", NewRunAndPause);
             Run("journey has one fixed finale", JourneyFinale);
             Run("continue and double cannot be duplicated", ContinueAndDouble);
+            Run("close calls are observed without touching the flight", CloseCalls);
             Run("wallet: purchase, spend, relaunch, replay", WalletPurchaseReplay);
             Run("wallet: free weather and collection upgrade", WalletCollection);
             Run("wallet: owned items equip with zero balance", WalletZeroBalance);
@@ -310,6 +311,39 @@ namespace PipHop.CoreTests
             Equal("golden", j.Theme(10000), "theme(10000)");
         }
 
+        private static void CloseCalls()
+        {
+            Near(83.5, GameEngine.Clearance(300, 200, 400), 1e-9, "centre of a 200 gap");
+            Near(3.5, GameEngine.Clearance(220, 200, 400), 1e-9, "near the lower log");
+            Near(3.5, GameEngine.Clearance(380, 200, 400), 1e-9, "near the upper log");
+            True(GameEngine.Clearance(210, 200, 400) < 0, "overlap is negative");
+
+            // Fly with a simple autopilot that aims at the middle of the next gap and count what the engine saw.
+            GameEngine e = new GameEngine();
+            e.Start(11, null);
+            e.Begin();
+            double time = 0;
+            e.Frame(time, false);
+            for (int frame = 0; frame < 120 * 40 && e.Phase == Phase.Playing; frame++)
+            {
+                GameEngine.Gate next = null;
+                foreach (GameEngine.Gate g in e.Gates)
+                    if (!g.Passed) { next = g; break; }
+                double aim = next == null ? e.Height / 2 : (next.Bottom + next.Top) / 2;
+                if (e.Y < aim - 18 && e.Velocity < 60) e.Hop();
+                time += GameEngine.Step;
+                e.Frame(time, false);
+            }
+            True(e.CloseCalls >= 0 && e.CloseCalls <= e.Score, "close calls never exceed passed gates");
+            if (e.Score > 0)
+            {
+                True(!double.IsInfinity(e.LastClearance), "a passed gate has a measured clearance");
+                True(e.LastClearance < GameEngine.Gap(0), "clearance is smaller than the gap");
+            }
+            e.Start(12, null);
+            Equal(0, e.CloseCalls, "a new attempt starts the count again");
+        }
+
         private static void ContinueAndDouble()
         {
             GameEngine e = new GameEngine();
@@ -588,7 +622,7 @@ namespace PipHop.CoreTests
                 // "готово" is left out: the Ukrainian word is spelled the same as the Russian key.
                 if (language != "ru")
                     foreach (string key in new[] { "Цели", "Цели дня", "Пролёты за день", "Пролёты за одну попытку", "Листики за день", "Попытки за день", "Новый рекорд!", "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА", "НОВЫЙ РЕКОРД!",
-                        "Достижения", "Всего пролётов", "Лучшая попытка", "Всего листиков", "Всего попыток", "Выполнено целей дня", "ДОСТИЖЕНИЕ!", "все этапы пройдены" })
+                        "Впритирку!", "Достижения", "Всего пролётов", "Лучшая попытка", "Всего листиков", "Всего попыток", "Выполнено целей дня", "ДОСТИЖЕНИЕ!", "все этапы пройдены" })
                         True(l.T(key) != key, language + " translates " + key);
             }
             Equal("Best: 17", new L10n(json, "en").Format("best_format", 17), "english format");

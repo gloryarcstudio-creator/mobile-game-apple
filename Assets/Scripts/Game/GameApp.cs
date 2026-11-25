@@ -403,6 +403,12 @@ namespace PipHop
                 Wallet.Best = score;
                 Wallet.Save();
             }
+            // A gate scraped past gets its own cheer; a milestone or a new record on the same gate replaces it.
+            if (Engine.LastClearance < GameEngine.CloseMargin)
+            {
+                Feedback(L.T("Впритирку!"));
+                Haptic();
+            }
             if (score > 0 && score % 25 == 0) Feedback(L.Format("milestone_format", score));
             // Said once per attempt, at the moment the old record falls (not on a first-ever attempt).
             if (!recordShown && bestAtStart > 0 && score > bestAtStart)
