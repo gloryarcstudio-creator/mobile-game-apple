@@ -1,0 +1,72 @@
+using System;
+using System.Collections.Generic;
+using PipHop.Core;
+using UnityEngine;
+
+namespace PipHop
+{
+    /// <summary>
+    /// Release settings from Assets/Resources/Config/piphop-config.json. They are plain values that end up in
+    /// the app anyway (ad unit ids, a URL), so the file is committed; signing keys never go here.
+    /// </summary>
+    public sealed class AppConfig
+    {
+        /// <summary>QA builds simulate purchases and ads with dialogs and never contact a store or ad network.</summary>
+        public bool QaMode = true;
+        /// <summary>Use Google's public test ad units instead of the live ones (for store-connected test builds).</summary>
+        public bool TestAds = true;
+        public string PrivacyUrl = "";
+        public string RewardedAndroid = "", InterstitialAndroid = "", RewardedIos = "", InterstitialIos = "";
+
+        // Google's documented sample units; they always serve test ads.
+        private const string TestRewardedAndroid = "ca-app-pub-3940256099942544/5224354917", TestInterstitialAndroid = "ca-app-pub-3940256099942544/1033173712";
+        private const string TestRewardedIos = "ca-app-pub-3940256099942544/1712485313", TestInterstitialIos = "ca-app-pub-3940256099942544/4411468910";
+
+        public static AppConfig Load()
+        {
+            AppConfig config = new AppConfig();
+            TextAsset asset = Resources.Load<TextAsset>("Config/piphop-config");
+            if (asset == null) return config;
+            try
+            {
+                Dictionary<string, object> j = MiniJson.ParseObject(asset.text);
+                config.QaMode = MiniJson.Flag(j, "qaMode", true);
+                config.TestAds = MiniJson.Flag(j, "testAds", true);
+                config.PrivacyUrl = MiniJson.Str(j, "privacyUrl", "");
+                Dictionary<string, object> admob = MiniJson.Obj(j, "admob");
+                config.RewardedAndroid = MiniJson.Str(admob, "androidRewarded", "");
+                config.InterstitialAndroid = MiniJson.Str(admob, "androidInterstitial", "");
+                config.RewardedIos = MiniJson.Str(admob, "iosRewarded", "");
+                config.InterstitialIos = MiniJson.Str(admob, "iosInterstitial", "");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("PipHop: piphop-config.json is invalid, staying in QA mode. " + e.Message);
+                config.QaMode = true;
+            }
+            return config;
+        }
+
+        public bool HasPrivacyUrl { get { return PrivacyUrl.StartsWith("https://", StringComparison.Ordinal); } }
+
+        public string RewardedUnit
+        {
+            get
+            {
+                bool ios = Application.platform == RuntimePlatform.IPhonePlayer;
+                if (TestAds) return ios ? TestRewardedIos : TestRewardedAndroid;
+                return ios ? RewardedIos : RewardedAndroid;
+            }
+        }
+
+        public string InterstitialUnit
+        {
+            get
+            {
+                bool ios = Application.platform == RuntimePlatform.IPhonePlayer;
+                if (TestAds) return ios ? TestInterstitialIos : TestInterstitialAndroid;
+                return ios ? InterstitialIos : InterstitialAndroid;
+            }
+        }
+    }
+}
