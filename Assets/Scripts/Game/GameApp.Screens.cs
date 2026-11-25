@@ -1,0 +1,198 @@
+using PipHop.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PipHop
+{
+    /// <summary>
+    /// Menu, HUD, pause, results and the world gallery. Layout numbers are the ones of GameView.java, in the
+    /// 390-wide reference space with y measured from the top of the screen.
+    /// </summary>
+    public sealed partial class GameApp
+    {
+        private Text hudScore, hudHint, hudLeaves, hudStreak;
+        private int hudScoreValue, hudLeavesValue, hudStreakValue;
+
+        /// <summary>Throws the current screen away and builds the one for the present route and phase.</summary>
+        private void Rebuild()
+        {
+            if (uiRoot != null)
+            {
+                RememberShopScroll();
+                uiRoot.gameObject.SetActive(false);
+                Destroy(uiRoot.gameObject);
+            }
+            hudScore = hudHint = hudLeaves = hudStreak = null;
+            uiRoot = Ui.Stretch("Screen", uiLayer);
+            if (route == RouteShop) { BuildShop(); return; }
+            if (route == RouteGallery) { BuildGallery(); return; }
+            switch (Engine.Phase)
+            {
+                case Phase.Ready: BuildMenu(); break;
+                case Phase.Waiting: BuildHud(true); BuildWaiting(); break;
+                case Phase.Playing: BuildHud(true); break;
+                case Phase.Paused: BuildHud(false); BuildPaused(); break;
+                case Phase.Over: BuildHud(false); BuildResults(); break;
+            }
+        }
+
+        private string Selected(int categoryIndex) { return Wallet.Selected(Catalog.Categories[categoryIndex]); }
+
+        private PipView Pip(Transform parent, float cx, float cy, float width, string apple, string hat, string trail, string wings, bool flap)
+        {
+            PipView pip = PipView.Create(Ui.Box("Pip", parent, cx, cy, 0, 0), Art);
+            pip.Dress(Art, width, apple, hat, trail, wings, flap);
+            return pip;
+        }
+
+        /// <summary>The pill with a golden leaf and a number (wallet balance or leaves of this run).</summary>
+        private Text LeafBalance(Transform parent, int value, float x, float y, float w, float h, System.Action action)
+        {
+            RectTransform box = Ui.Box("Leaves", parent, x, y, w, h);
+            Image pill = Ui.Panel(box, 0, 0, w, h, Ui.Paper, 25);
+            Ui.Picture(box, "GoldenLeaf", 20, h / 2, 21, 22);
+            Text text = Ui.Fitted(box, value.ToString(), 29, 0, w - 31, h, 19, Ui.Ink, true);
+            if (action != null)
+            {
+                pill.raycastTarget = true;
+                Button button = pill.gameObject.AddComponent<Button>();
+                button.targetGraphic = pill;
+                button.onClick.AddListener(() => action());
+            }
+            return text;
+        }
+
+        private void Scrim()
+        {
+            Image scrim = Ui.Stretch("Scrim", uiRoot).gameObject.AddComponent<Image>();
+            scrim.color = new Color(0, 0, 0, .25f);
+        }
+
+        private void BuildMenu()
+        {
+            Transform p = uiRoot;
+            Ui.MakeButton(p, L.T("Лавка"), 18, top, 94, 44, false, OpenShop);
+            LeafBalance(p, Wallet.Balance, 246, top, 76, 44, OpenShop);
+            Ui.MakeButton(p, "", 333, top, 44, 44, false, OpenSettings, "icon-gear");
+            Ui.Label(p, "Pip", 145, top + 112, 48, Ui.Coral, true, true);
+            Ui.Label(p, "& Hop", 253, top + 112, 46, Ui.Ink, true, true);
+            Ui.Paragraph(p, L.T("Помоги Пипу добраться дальше"), 30, top + 144, 330, 15, Ui.Ink, true);
+            Pip(p, 195, H * .52f, 132, Selected(Catalog.Apples), Selected(Catalog.Hats), Selected(Catalog.Trails), Selected(Catalog.Wings), true);
+
+            float y = H - bottom - 158;
+            Ui.Panel(p, 18, y, 354, 158, Ui.Paper, 30);
+            Ui.MakeButton(p, L.T("Играть"), 38, y + 20, 314, 58, true, StartRun, "icon-play");
+            Ui.Label(p, L.Format("best_format", Wallet.Best), 40, y + 118, 16, Ui.Ink, true, false);
+            Ui.MakeButton(p, L.T(Wallet.NoAds() ? "Без рекламы ✓" : "Без рекламы"), 238, y + 92, 114, 45, false, () => { OpenShop(); shopTab = 2; });
+            if (Config.QaMode) Ui.Label(p, "UNITY QA · " + Application.version + " · " + L.Custom("без списаний", "no charges"), 195, H - bottom - 171, 10, Ui.Ink, true, true);
+        }
+
+        private static string PaceHint(int score) { return score < 10 ? "Разминка" : score < 30 ? "Разгон" : "Держи ритм"; }
+
+        private void BuildHud(bool playable)
+        {
+            Transform p = uiRoot;
+            if (playable)
+            {
+                TapCatcher catcher = Ui.Stretch("Playfield", p).gameObject.AddComponent<TapCatcher>();
+                catcher.color = Color.clear;
+            }
+            Ui.Panel(p, 18, top, 81, 103, Ui.Paper, 22);
+            Ui.Label(p, L.T("ПРОЛЁТЫ"), 30, top + 20, 9, Ui.Ink, true, false);
+            hudScoreValue = Engine.Score;
+            hudScore = Ui.Label(p, hudScoreValue.ToString(), 31, top + 66, 39, Ui.Ink, true, false);
+            hudHint = Ui.Label(p, L.T(PaceHint(hudScoreValue)), 30, top + 89, 10, Ui.Ink, true, false);
+            hudLeavesValue = Engine.Leaves;
+            hudLeaves = LeafBalance(p, hudLeavesValue, 252, top, 72, 44, null);
+            Ui.Panel(p, 241, top + 49, 85, 23, Ui.Paper, 12);
+            hudStreakValue = Engine.Streak;
+            hudStreak = Ui.Label(p, L.Format("streak_format", hudStreakValue), 284, top + 65, 10, Ui.Ink, true, true);
+            if (Engine.Phase == Phase.Playing || Engine.Phase == Phase.Waiting)
+                Ui.MakeButton(p, "", 336, top, 43, 44, false, () => { Engine.Pause(); dirty = true; }, "icon-pause");
+        }
+
+        /// <summary>Updates the HUD numbers in place while flying, without rebuilding the screen.</summary>
+        private void RefreshHud()
+        {
+            if (hudScore == null) return;
+            if (Engine.Score != hudScoreValue)
+            {
+                hudScoreValue = Engine.Score;
+                hudScore.text = hudScoreValue.ToString();
+                hudHint.text = L.T(PaceHint(hudScoreValue));
+            }
+            if (Engine.Leaves != hudLeavesValue)
+            {
+                hudLeavesValue = Engine.Leaves;
+                hudLeaves.text = hudLeavesValue.ToString();
+            }
+            if (Engine.Streak != hudStreakValue)
+            {
+                hudStreakValue = Engine.Streak;
+                hudStreak.text = L.Format("streak_format", hudStreakValue);
+            }
+        }
+
+        private void BuildWaiting()
+        {
+            Transform p = uiRoot;
+            float y = top + 157;
+            Ui.Panel(p, 68, y, 254, 94, Ui.Paper, 22);
+            Ui.Paragraph(p, L.T(Engine.Continued ? "Продолжим? Коснись экрана" : "Коснись экрана"), 78, y + 34, 234, 20, Ui.Ink, true);
+            Ui.Label(p, L.T("Каждое касание — прыжок вверх"), 195, y + 94 - 18, 12, Ui.Ink, false, true);
+        }
+
+        private void BuildPaused()
+        {
+            Transform p = uiRoot;
+            Scrim();
+            float y = H * .38f;
+            Ui.Panel(p, 35, y - 45, 320, 255, Ui.Paper, 28);
+            Ui.Label(p, L.T("Пауза"), 195, y, 29, Ui.Ink, true, true);
+            Ui.MakeButton(p, L.T("Продолжить"), 57, y + 20, 276, 55, true, () => { Engine.Resume(); dirty = true; });
+            Ui.MakeButton(p, L.T("Настройки"), 57, y + 85, 276, 48, false, OpenSettings);
+            Ui.MakeButton(p, L.T("В главное меню"), 57, y + 143, 276, 48, false, OpenMenu);
+        }
+
+        private void BuildResults()
+        {
+            Transform p = uiRoot;
+            Scrim();
+            float y = Mathf.Max(top + 145, H * .25f);
+            Ui.Panel(p, 26, y - 50, 338, Mathf.Min(H - bottom, y + 363) - (y - 50), Ui.Paper, 28);
+            Ui.Label(p, L.T("ЕЩЁ ОДИН ПРЫЖОК?"), 195, y - 17, 12, Ui.Ink, true, true);
+            Ui.Label(p, Engine.Score.ToString(), 195, y + 48, 58, Ui.Ink, true, true);
+            Ui.Label(p, L.Format("best_format", Wallet.Best), 50, y + 81, 14, Ui.Ink, true, false);
+            Ui.Picture(p, "GoldenLeaf", 267, y + 75, 19, 20);
+            Ui.Label(p, (Engine.Leaves * (Engine.Doubled ? 2 : 1)).ToString(), 285, y + 81, 16, Ui.Ink, true, false);
+
+            float cursor = y + 100;
+            if (!Engine.Continued && !Engine.Doubled)
+            {
+                // One continue per attempt, paid for with a rewarded video (free for No Ads owners).
+                Ui.MakeButton(p, L.T(Wallet.NoAds() ? "Продолжить бесплатно" : "Продолжить · видео"), 48, cursor, 294, 48, false,
+                    () => Ads.Reward(() => { Engine.ContinueRun(); dirty = true; }));
+                cursor += 58;
+            }
+            if (Engine.Leaves > 0 && !Engine.Doubled)
+            {
+                Ui.MakeButton(p, L.T(Wallet.NoAds() ? "Забрать ×2 листиков" : "Листики ×2 · видео"), 48, cursor, 294, 48, false,
+                    () => Ads.Reward(() => { Wallet.Earn(Engine.DoubleRun()); dirty = true; }));
+                cursor += 58;
+            }
+            Ui.MakeButton(p, L.Custom("Ещё раз", "Play again"), 48, cursor, 294, 52, true, () => Ads.Between(StartRun));
+            cursor += 62;
+            Ui.MakeButton(p, L.T("В главное меню"), 48, cursor, 294, 43, false, OpenMenu);
+        }
+
+        private void BuildGallery()
+        {
+            Transform p = uiRoot;
+            Ui.Panel(p, 14, top, 362, 110, Ui.Paper, 22);
+            Ui.Label(p, (galleryIndex + 1) + " / 14 · " + GalleryWorld(galleryIndex), 195, top + 29, 19, Ui.Ink, true, true);
+            Ui.MakeButton(p, "", 26, top + 45, 65, 49, false, () => { galleryIndex = (galleryIndex + 13) % 14; dirty = true; }, "icon-prev");
+            Ui.MakeButton(p, L.Custom("Готово", "Done"), 119, top + 45, 152, 49, true, OpenMenu);
+            Ui.MakeButton(p, "", 299, top + 45, 65, 49, false, () => { galleryIndex = (galleryIndex + 1) % 14; dirty = true; }, "icon-next");
+        }
+    }
+}

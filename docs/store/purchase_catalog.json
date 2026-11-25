@@ -1,0 +1,437 @@
+{
+  "game": "Pip & Hop",
+  "version": "1.7-android.1",
+  "currency": "leaves",
+  "banners": false,
+  "interstitial": {
+    "minimum_completed_rounds": 5,
+    "minimum_seconds": 120
+  },
+  "products": [
+    {
+      "id": "applehop.noads",
+      "kind": "NonConsumable",
+      "reference_price_usd": "4.99",
+      "localizations": [
+        {
+          "description": "No ads. Continue and double leaves included.",
+          "displayName": "No Ads",
+          "locale": "en_US"
+        },
+        {
+          "description": "Без роликов. Продолжение и ×2 листиков.",
+          "displayName": "Без рекламы",
+          "locale": "ru"
+        },
+        {
+          "description": "Bez reklam. Pokračování a dvojité lístky.",
+          "displayName": "Bez reklam",
+          "locale": "cs"
+        },
+        {
+          "description": "Werbefrei. Fortsetzen und doppelte Blätter.",
+          "displayName": "Ohne Werbung",
+          "locale": "de_DE"
+        },
+        {
+          "description": "Sans pubs. Reprise et feuilles doublées.",
+          "displayName": "Sans publicité",
+          "locale": "fr_FR"
+        },
+        {
+          "description": "Sin anuncios. Continuar y hojas dobles.",
+          "displayName": "Sin anuncios",
+          "locale": "es_ES"
+        },
+        {
+          "description": "Niente video. Continua e raddoppia le foglie.",
+          "displayName": "Senza pubblicità",
+          "locale": "it"
+        },
+        {
+          "description": "Sem anúncios. Continue e dobre as folhas.",
+          "displayName": "Sem anúncios",
+          "locale": "pt_BR"
+        },
+        {
+          "description": "Bez reklam. Kontynuacja i podwójne listki.",
+          "displayName": "Bez reklam",
+          "locale": "pl"
+        },
+        {
+          "description": "Без відео. Продовження та ×2 листочків.",
+          "displayName": "Без реклами",
+          "locale": "uk"
+        },
+        {
+          "description": "Reklamsız. Devam hakkı ve çift yaprak.",
+          "displayName": "Reklamsız",
+          "locale": "tr"
+        },
+        {
+          "description": "移除广告，含续玩与双倍叶子。",
+          "displayName": "免广告",
+          "locale": "zh_Hans"
+        }
+      ],
+      "play_product_type": "INAPP",
+      "purchase_option_id": "buy",
+      "multi_quantity": false
+    },
+    {
+      "id": "applehop.winter",
+      "kind": "NonConsumable",
+      "reference_price_usd": "4.99",
+      "localizations": [
+        {
+          "description": "6 winter cosmetics, with earmuffs and snow.",
+          "displayName": "Winter Magic",
+          "locale": "en_US"
+        },
+        {
+          "description": "6 зимних украшений, наушники и снег.",
+          "displayName": "Зимняя сказка",
+          "locale": "ru"
+        },
+        {
+          "description": "6 zimních doplňků, klapky a sníh.",
+          "displayName": "Zimní kouzlo",
+          "locale": "cs"
+        },
+        {
+          "description": "6 Winter-Extras, Ohrenschützer und Schnee.",
+          "displayName": "Winterzauber",
+          "locale": "de_DE"
+        },
+        {
+          "description": "6 accessoires, cache-oreilles et neige.",
+          "displayName": "Magie d’hiver",
+          "locale": "fr_FR"
+        },
+        {
+          "description": "6 cosméticos, orejeras y nieve.",
+          "displayName": "Magia invernal",
+          "locale": "es_ES"
+        },
+        {
+          "description": "6 cosmetici, paraorecchie e neve.",
+          "displayName": "Magia invernale",
+          "locale": "it"
+        },
+        {
+          "description": "6 cosméticos, protetores de orelha e neve.",
+          "displayName": "Magia de inverno",
+          "locale": "pt_BR"
+        },
+        {
+          "description": "6 ozdób, nauszniki i śnieg.",
+          "displayName": "Zimowa magia",
+          "locale": "pl"
+        },
+        {
+          "description": "6 зимових прикрас, навушники та сніг.",
+          "displayName": "Зимова казка",
+          "locale": "uk"
+        },
+        {
+          "description": "6 kış süsü, sıcak kulaklık ve kar.",
+          "displayName": "Kış Masalı",
+          "locale": "tr"
+        },
+        {
+          "description": "6款冬日装饰，含耳罩和飘雪。",
+          "displayName": "冬日童话",
+          "locale": "zh_Hans"
+        }
+      ],
+      "play_product_type": "INAPP",
+      "purchase_option_id": "buy",
+      "multi_quantity": false
+    },
+    {
+      "id": "applehop.stars",
+      "kind": "NonConsumable",
+      "reference_price_usd": "4.99",
+      "localizations": [
+        {
+          "description": "6 cosmic cosmetics, with halo and fireflies.",
+          "displayName": "Starlight Collection",
+          "locale": "en_US"
+        },
+        {
+          "description": "6 космических украшений, нимб и светлячки.",
+          "displayName": "Звёздная коллекция",
+          "locale": "ru"
+        },
+        {
+          "description": "6 vesmírných doplňků, svatozář a světlušky.",
+          "displayName": "Hvězdná kolekce",
+          "locale": "cs"
+        },
+        {
+          "description": "6 Weltraum-Extras, Halo und Glühwürmchen.",
+          "displayName": "Sternen-Kollektion",
+          "locale": "de_DE"
+        },
+        {
+          "description": "6 accessoires, halo et lucioles.",
+          "displayName": "Collection étoilée",
+          "locale": "fr_FR"
+        },
+        {
+          "description": "6 cosméticos, halo y luciérnagas.",
+          "displayName": "Colección estelar",
+          "locale": "es_ES"
+        },
+        {
+          "description": "6 cosmetici, aureola e lucciole.",
+          "displayName": "Collezione stellare",
+          "locale": "it"
+        },
+        {
+          "description": "6 cosméticos, halo e vagalumes.",
+          "displayName": "Coleção estelar",
+          "locale": "pt_BR"
+        },
+        {
+          "description": "6 ozdób, aureola i świetliki.",
+          "displayName": "Gwiezdna kolekcja",
+          "locale": "pl"
+        },
+        {
+          "description": "6 космічних прикрас, німб та світлячки.",
+          "displayName": "Зоряна колекція",
+          "locale": "uk"
+        },
+        {
+          "description": "6 uzay süsü, hale ve ateş böcekleri.",
+          "displayName": "Yıldız Koleksiyonu",
+          "locale": "tr"
+        },
+        {
+          "description": "6款宇宙装饰，含光环和萤火虫。",
+          "displayName": "星光套装",
+          "locale": "zh_Hans"
+        }
+      ],
+      "play_product_type": "INAPP",
+      "purchase_option_id": "buy",
+      "multi_quantity": false
+    },
+    {
+      "id": "applehop.leaves100",
+      "kind": "Consumable",
+      "reference_price_usd": "1.49",
+      "localizations": [
+        {
+          "locale": "en_US",
+          "displayName": "100 Leaves",
+          "description": "100 Leaves · Pip & Hop"
+        },
+        {
+          "locale": "ru",
+          "displayName": "100 Листья",
+          "description": "100 Листья · Pip & Hop"
+        },
+        {
+          "locale": "cs",
+          "displayName": "100 Lístky",
+          "description": "100 Lístky · Pip & Hop"
+        },
+        {
+          "locale": "de_DE",
+          "displayName": "100 Blätter",
+          "description": "100 Blätter · Pip & Hop"
+        },
+        {
+          "locale": "fr_FR",
+          "displayName": "100 Feuilles",
+          "description": "100 Feuilles · Pip & Hop"
+        },
+        {
+          "locale": "es_ES",
+          "displayName": "100 Hojas",
+          "description": "100 Hojas · Pip & Hop"
+        },
+        {
+          "locale": "it",
+          "displayName": "100 Foglie",
+          "description": "100 Foglie · Pip & Hop"
+        },
+        {
+          "locale": "pt_BR",
+          "displayName": "100 Folhas",
+          "description": "100 Folhas · Pip & Hop"
+        },
+        {
+          "locale": "pl",
+          "displayName": "100 Listki",
+          "description": "100 Listki · Pip & Hop"
+        },
+        {
+          "locale": "uk",
+          "displayName": "100 Листя",
+          "description": "100 Листя · Pip & Hop"
+        },
+        {
+          "locale": "tr",
+          "displayName": "100 Yaprak",
+          "description": "100 Yaprak · Pip & Hop"
+        },
+        {
+          "locale": "zh_Hans",
+          "displayName": "100 叶子",
+          "description": "100 叶子 · Pip & Hop"
+        }
+      ],
+      "leaves": 100,
+      "play_product_type": "INAPP",
+      "purchase_option_id": "buy",
+      "multi_quantity": false
+    },
+    {
+      "id": "applehop.leaves550",
+      "kind": "Consumable",
+      "reference_price_usd": "5.99",
+      "localizations": [
+        {
+          "locale": "en_US",
+          "displayName": "550 Leaves",
+          "description": "550 Leaves · Pip & Hop"
+        },
+        {
+          "locale": "ru",
+          "displayName": "550 Листья",
+          "description": "550 Листья · Pip & Hop"
+        },
+        {
+          "locale": "cs",
+          "displayName": "550 Lístky",
+          "description": "550 Lístky · Pip & Hop"
+        },
+        {
+          "locale": "de_DE",
+          "displayName": "550 Blätter",
+          "description": "550 Blätter · Pip & Hop"
+        },
+        {
+          "locale": "fr_FR",
+          "displayName": "550 Feuilles",
+          "description": "550 Feuilles · Pip & Hop"
+        },
+        {
+          "locale": "es_ES",
+          "displayName": "550 Hojas",
+          "description": "550 Hojas · Pip & Hop"
+        },
+        {
+          "locale": "it",
+          "displayName": "550 Foglie",
+          "description": "550 Foglie · Pip & Hop"
+        },
+        {
+          "locale": "pt_BR",
+          "displayName": "550 Folhas",
+          "description": "550 Folhas · Pip & Hop"
+        },
+        {
+          "locale": "pl",
+          "displayName": "550 Listki",
+          "description": "550 Listki · Pip & Hop"
+        },
+        {
+          "locale": "uk",
+          "displayName": "550 Листя",
+          "description": "550 Листя · Pip & Hop"
+        },
+        {
+          "locale": "tr",
+          "displayName": "550 Yaprak",
+          "description": "550 Yaprak · Pip & Hop"
+        },
+        {
+          "locale": "zh_Hans",
+          "displayName": "550 叶子",
+          "description": "550 叶子 · Pip & Hop"
+        }
+      ],
+      "leaves": 550,
+      "play_product_type": "INAPP",
+      "purchase_option_id": "buy",
+      "multi_quantity": false
+    },
+    {
+      "id": "applehop.leaves1400",
+      "kind": "Consumable",
+      "reference_price_usd": "11.99",
+      "localizations": [
+        {
+          "locale": "en_US",
+          "displayName": "1400 Leaves",
+          "description": "1400 Leaves · Pip & Hop"
+        },
+        {
+          "locale": "ru",
+          "displayName": "1400 Листья",
+          "description": "1400 Листья · Pip & Hop"
+        },
+        {
+          "locale": "cs",
+          "displayName": "1400 Lístky",
+          "description": "1400 Lístky · Pip & Hop"
+        },
+        {
+          "locale": "de_DE",
+          "displayName": "1400 Blätter",
+          "description": "1400 Blätter · Pip & Hop"
+        },
+        {
+          "locale": "fr_FR",
+          "displayName": "1400 Feuilles",
+          "description": "1400 Feuilles · Pip & Hop"
+        },
+        {
+          "locale": "es_ES",
+          "displayName": "1400 Hojas",
+          "description": "1400 Hojas · Pip & Hop"
+        },
+        {
+          "locale": "it",
+          "displayName": "1400 Foglie",
+          "description": "1400 Foglie · Pip & Hop"
+        },
+        {
+          "locale": "pt_BR",
+          "displayName": "1400 Folhas",
+          "description": "1400 Folhas · Pip & Hop"
+        },
+        {
+          "locale": "pl",
+          "displayName": "1400 Listki",
+          "description": "1400 Listki · Pip & Hop"
+        },
+        {
+          "locale": "uk",
+          "displayName": "1400 Листя",
+          "description": "1400 Листя · Pip & Hop"
+        },
+        {
+          "locale": "tr",
+          "displayName": "1400 Yaprak",
+          "description": "1400 Yaprak · Pip & Hop"
+        },
+        {
+          "locale": "zh_Hans",
+          "displayName": "1400 叶子",
+          "description": "1400 叶子 · Pip & Hop"
+        }
+      ],
+      "leaves": 1400,
+      "play_product_type": "INAPP",
+      "purchase_option_id": "buy",
+      "multi_quantity": false
+    }
+  ],
+  "platform": "Google Play",
+  "subscriptions": false
+}

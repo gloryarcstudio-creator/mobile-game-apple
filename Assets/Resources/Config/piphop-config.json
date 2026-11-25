@@ -1,0 +1,11 @@
+{
+  "qaMode": true,
+  "testAds": true,
+  "privacyUrl": "",
+  "admob": {
+    "androidRewarded": "",
+    "androidInterstitial": "",
+    "iosRewarded": "",
+    "iosInterstitial": ""
+  }
+}
