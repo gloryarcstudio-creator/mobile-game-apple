@@ -34,7 +34,11 @@ namespace PipHop
 
         public DailyGoals Goals { get; private set; }
 
-        private FileWalletStorage storage, goalsStorage;
+        public Achievements Milestones { get; private set; }
+
+        private FileWalletStorage storage, goalsStorage, progressStorage;
+        /// <summary>Leaves paid for achievement steps when the current attempt ended.</summary>
+        private int milestoneReward;
         // Feedback of the current attempt: the record to beat, and what the daily goals paid when it ended.
         private int bestAtStart, goalReward;
         private bool recordShown;
@@ -73,6 +77,10 @@ namespace PipHop
             Wallet = new Wallet(storage);
             goalsStorage = new FileWalletStorage(directory, "goals-v1.json");
             Goals = new DailyGoals(goalsStorage, Today());
+            progressStorage = new FileWalletStorage(directory, "progress-v1.json");
+            Milestones = new Achievements(progressStorage, Wallet.Best);
+            // A record brought from 1.7 already covers some steps; they are paid on the first launch.
+            Wallet.Earn(Milestones.Claim());
             if (!Wallet.StorageHealthy) Debug.LogError("PipHop: wallet unreadable; paid delivery disabled. " + Wallet.LoadError);
             ReducedMotion = Wallet.ReducedMotion;
             TextAsset translations = Resources.Load<TextAsset>("Data/translations");
@@ -332,6 +340,7 @@ namespace PipHop
                 Wallet.Save();
                 storage.Flush();
                 goalsStorage.Flush();
+                progressStorage.Flush();
             }
             else
             {
@@ -348,6 +357,7 @@ namespace PipHop
             Wallet.Save();
             storage.Flush();
             goalsStorage.Flush();
+            progressStorage.Flush();
         }
 
         // ---------- sound, haptics, messages ----------
@@ -409,11 +419,18 @@ namespace PipHop
             Haptic();
             if (!Wallet.ReducedMotion) shake = 1;
             if (!Engine.Continued) Ads.Completed();
+            int goalsPaid = Goals.PaidCount;
             int reward = Goals.Report(Today(), Engine.Score, Engine.Leaves);
             if (reward > 0)
             {
                 goalReward += reward;
                 Wallet.Earn(reward);
+            }
+            int steps = Milestones.Report(Engine.Score, Engine.Leaves, Goals.PaidCount - goalsPaid);
+            if (steps > 0)
+            {
+                milestoneReward += steps;
+                Wallet.Earn(steps);
             }
             Wallet.Save();
         }
@@ -478,6 +495,8 @@ namespace PipHop
             seeds.NextBytes(bytes);
             Engine.Start(BitConverter.ToInt64(bytes, 0), Wallet.LastWorld);
             Goals.BeginRun();
+            Milestones.BeginRun();
+            milestoneReward = 0;
             bestAtStart = Wallet.Best;
             goalReward = 0;
             recordShown = false;
@@ -528,8 +547,25 @@ namespace PipHop
             string text = "";
             foreach (DailyGoals.Goal goal in Goals.Goals) text += (text.Length > 0 ? "\n" : "") + GoalLine(goal);
             text += "\n\n" + L.T("Награда листиками начисляется сразу. Завтра будут новые цели.");
-            Dialogs.Alert(L.T("Цели дня"), text, null, new DialogButton("OK", null, true));
+            Dialogs.Alert(L.T("Цели дня"), text, null,
+                new DialogButton("OK", null, true),
+                new DialogButton(L.T("Достижения") + " " + Milestones.Earned + "/" + Achievements.TotalSteps, OpenAchievements));
             dirty = true;
+        }
+
+        private static readonly string[] TrackNames = { "Всего пролётов", "Лучшая попытка", "Всего листиков", "Всего попыток", "Выполнено целей дня" };
+
+        private void OpenAchievements()
+        {
+            string text = "";
+            for (int track = 0; track < Achievements.Tracks; track++)
+            {
+                int target = Milestones.NextTarget(track);
+                string state = target == 0 ? L.T("все этапы пройдены") : Milestones.Value(track) + " / " + target + "  ·  +" + Milestones.NextReward(track);
+                text += (text.Length > 0 ? "\n" : "") + L.T(TrackNames[track]) + ": " + state;
+            }
+            text += "\n\n" + L.T("Листики за этапы начисляются сразу.");
+            Dialogs.Alert(L.T("Достижения") + " " + Milestones.Earned + "/" + Achievements.TotalSteps, text, null, new DialogButton("OK", null, true));
         }
 
         private void OpenSettings()

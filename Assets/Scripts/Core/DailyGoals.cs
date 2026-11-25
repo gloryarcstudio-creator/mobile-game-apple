@@ -191,6 +191,17 @@ namespace PipHop.Core
             }
         }
 
+        /// <summary>How many of today's goals have been paid.</summary>
+        public int PaidCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (Goal goal in Goals) if (goal.Paid) count++;
+                return count;
+            }
+        }
+
         private void Save()
         {
             if (storage == null) return;
