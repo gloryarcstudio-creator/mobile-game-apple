@@ -44,6 +44,8 @@ namespace PipHop
         // Feedback of the current attempt: the record to beat, and what the daily goals paid when it ended.
         private int bestAtStart, goalReward;
         private bool recordShown;
+        /// <summary>After "Continue" on the pause screen the flight waits for a tap instead of starting under the finger.</summary>
+        private bool resumeArmed;
         private BackgroundView background;
         private FlightView flight;
         private RectTransform stageRoot, uiLayer, uiRoot, feedbackLayer;
@@ -270,6 +272,7 @@ namespace PipHop
             background.Tick(desired, Wallet.Selected(Catalog.Categories[Catalog.Weather]), H, BgTime, paused ? 0 : dt, false, Wallet.ReducedMotion);
             flight.Render(Engine, Wallet, H, route == RouteGame && Engine.Phase != Phase.Ready);
 
+            if (resumeArmed && Engine.Phase != Phase.Paused) resumeArmed = false;
             if (Engine.Phase != shownPhase) dirty = true;
             if (dirty)
             {
@@ -356,6 +359,7 @@ namespace PipHop
             if (pausing)
             {
                 Engine.Pause();
+                resumeArmed = false;
                 Wallet.Save();
                 storage.Flush();
                 goalsStorage.Flush();
@@ -469,7 +473,15 @@ namespace PipHop
         public void Tap()
         {
             if (route != RouteGame || Ads.Busy || Dialogs.IsOpen) return;
-            if (Engine.Phase == Phase.Waiting) Engine.Begin();
+            if (Engine.Phase == Phase.Paused && resumeArmed)
+            {
+                // The tap that ends the pause is also the first hop, so Pip does not drop while the player reacts.
+                resumeArmed = false;
+                Engine.Resume();
+                Engine.Hop();
+                dirty = true;
+            }
+            else if (Engine.Phase == Phase.Waiting) Engine.Begin();
             else if (Engine.Phase == Phase.Playing) Engine.Hop();
             else return;
             Cue(liftCue);
@@ -535,6 +547,18 @@ namespace PipHop
             dirty = true;
         }
 
+        /// <summary>
+        /// Leaves the pause screen. A flight does not start at once: the screen asks for a tap first, and that
+        /// tap is the first hop. A game paused before its first hop simply goes back to waiting.
+        /// </summary>
+        private void ResumeRun()
+        {
+            if (Engine.Phase != Phase.Paused) return;
+            if (Engine.PausedFrom == Phase.Playing) resumeArmed = true;
+            else Engine.Resume();
+            dirty = true;
+        }
+
         /// <summary>Android back button / Escape.</summary>
         public void Back()
         {
@@ -545,7 +569,7 @@ namespace PipHop
             {
                 case Phase.Playing:
                 case Phase.Waiting: Engine.Pause(); break;
-                case Phase.Paused: Engine.Resume(); break;
+                case Phase.Paused: ResumeRun(); break;
                 case Phase.Over: OpenMenu(); break;
                 default:
                     Dialogs.Alert(null, L.Custom("Выйти из игры?", "Exit game?"), null,

@@ -125,6 +125,9 @@ namespace PipHop.Core
             }
         }
 
+        /// <summary>The phase a paused game returns to (meaningful only while paused).</summary>
+        public Phase PausedFrom { get { return beforePause; } }
+
         public void Resume()
         {
             if (Phase == Phase.Paused)

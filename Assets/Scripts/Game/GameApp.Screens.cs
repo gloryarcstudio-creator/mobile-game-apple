@@ -32,7 +32,10 @@ namespace PipHop
                 case Phase.Ready: BuildMenu(); break;
                 case Phase.Waiting: BuildHud(true); BuildWaiting(); break;
                 case Phase.Playing: BuildHud(true); break;
-                case Phase.Paused: BuildHud(false); BuildPaused(); break;
+                case Phase.Paused:
+                    if (resumeArmed) { BuildHud(true); BuildResumeHint(); }
+                    else { BuildHud(false); BuildPaused(); }
+                    break;
                 case Phase.Over: BuildHud(false); BuildResults(); break;
             }
         }
@@ -166,6 +169,15 @@ namespace PipHop
             }
         }
 
+        /// <summary>Shown between the pause screen and the flight: the game is still frozen and waits for a tap.</summary>
+        private void BuildResumeHint()
+        {
+            Transform p = uiRoot;
+            float y = top + 157;
+            Ui.Panel(p, 68, y, 254, 74, Ui.Paper, 22);
+            Ui.Paragraph(p, L.T("Продолжим? Коснись экрана"), 78, y + 34, 234, 20, Ui.Ink, true);
+        }
+
         private void BuildPaused()
         {
             Transform p = uiRoot;
@@ -173,7 +185,7 @@ namespace PipHop
             float y = H * .38f;
             Ui.Panel(p, 35, y - 45, 320, 255, Ui.Paper, 28);
             Ui.Label(p, L.T("Пауза"), 195, y, 29, Ui.Ink, true, true);
-            Ui.MakeButton(p, L.T("Продолжить"), 57, y + 20, 276, 55, true, () => { Engine.Resume(); dirty = true; });
+            Ui.MakeButton(p, L.T("Продолжить"), 57, y + 20, 276, 55, true, ResumeRun);
             Ui.MakeButton(p, L.T("Настройки"), 57, y + 85, 276, 48, false, OpenSettings);
             Ui.MakeButton(p, L.T("В главное меню"), 57, y + 143, 276, 48, false, OpenMenu);
         }
