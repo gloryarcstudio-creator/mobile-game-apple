@@ -38,6 +38,7 @@ namespace PipHop.CoreTests
             Run("wallet: queued saves never overwrite a paid delivery", WalletQueue);
             Run("daily goals: plan is stable and varied", GoalsPlan);
             Run("daily goals: progress, single payout, continue, new day", GoalsProgress);
+            Run("achievements: steps pay once, continue, relaunch, 1.7 record", AchievementsProgress);
             Run("translations load for every language", Translations);
             Console.WriteLine();
             Console.WriteLine(failures == 0 ? "ALL PASSED (" + checks + " checks)" : failures + " TEST(S) FAILED");
@@ -395,6 +396,61 @@ namespace PipHop.CoreTests
             True(!again.Refresh(day + 1), "and only once");
         }
 
+        // ---------- achievements ----------
+
+        private static Achievements OpenAchievements(string dir, int best)
+        {
+            foreach (FileWalletStorage earlier in opened) earlier.Flush();
+            FileWalletStorage storage = new FileWalletStorage(dir, "progress-v1.json");
+            opened.Add(storage);
+            return new Achievements(storage, best);
+        }
+
+        private static void AchievementsProgress()
+        {
+            string dir = TempDir();
+            Achievements a = OpenAchievements(dir, 0);
+            Equal(0, a.Earned, "nothing earned at first");
+            Equal(18, Achievements.TotalSteps, "number of steps");
+            Equal(0, a.Claim(), "nothing to claim at first");
+
+            // A continued attempt: 8 gates, then 12 in total. One attempt, 12 gates, record 12 (first record step is 10).
+            a.BeginRun();
+            Equal(0, a.Report(8, 2, 0), "below every step");
+            Equal(10, a.Report(12, 5, 0), "record step 10 pays 10");
+            Equal(12L, a.Value(Achievements.TotalGates), "gates counted once");
+            Equal(5L, a.Value(Achievements.TotalLeaves), "leaves counted once");
+            Equal(1L, a.Value(Achievements.TotalRuns), "one attempt");
+            Equal(25, a.NextTarget(Achievements.BestRun), "next record step");
+            Equal(20, a.NextReward(Achievements.BestRun), "next record reward");
+
+            // Relaunch keeps totals and never pays a step again.
+            Achievements b = OpenAchievements(dir, 12);
+            Equal(1, b.Earned, "earned survives a relaunch");
+            Equal(0, b.Claim(), "no second payout");
+            Equal(12L, b.Value(Achievements.TotalGates), "totals survive a relaunch");
+
+            // Nine more attempts reach "10 attempts" (+10) and "100 gates" (+20) on the way; three goals pay +20.
+            int reward = 0;
+            for (int run = 0; run < 9; run++)
+            {
+                b.BeginRun();
+                reward += b.Report(11, 0, run == 0 ? 3 : 0);
+            }
+            Equal(10 + 20 + 20, reward, "attempts, gates and goals steps");
+            Equal(4, b.Earned, "four steps so far");
+
+            // One long flight can cross several steps of a track at once: 25, 50, 100 and 200 gates in one attempt.
+            b.BeginRun();
+            Equal(20 + 40 + 80 + 150 + 40, b.Report(450, 0, 0), "several steps at once, plus 500 gates in total");
+            Equal(0, b.NextTarget(Achievements.BestRun), "record track finished");
+
+            // A player coming from 1.7 with a record of 60 is paid the record steps already covered.
+            Achievements veteran = OpenAchievements(TempDir(), 60);
+            Equal(10 + 20 + 40, veteran.Claim(), "existing record is honoured");
+            Equal(0, veteran.Claim(), "and only once");
+        }
+
         // ---------- wallet ----------
 
         private static string TempDir()
@@ -531,7 +587,8 @@ namespace PipHop.CoreTests
                 True(!l.Format("streak_format", 3).Contains("%"), language + " streak_format");
                 // "готово" is left out: the Ukrainian word is spelled the same as the Russian key.
                 if (language != "ru")
-                    foreach (string key in new[] { "Цели", "Цели дня", "Пролёты за день", "Пролёты за одну попытку", "Листики за день", "Попытки за день", "Новый рекорд!", "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА", "НОВЫЙ РЕКОРД!" })
+                    foreach (string key in new[] { "Цели", "Цели дня", "Пролёты за день", "Пролёты за одну попытку", "Листики за день", "Попытки за день", "Новый рекорд!", "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА", "НОВЫЙ РЕКОРД!",
+                        "Достижения", "Всего пролётов", "Лучшая попытка", "Всего листиков", "Всего попыток", "Выполнено целей дня", "ДОСТИЖЕНИЕ!", "все этапы пройдены" })
                         True(l.T(key) != key, language + " translates " + key);
             }
             Equal("Best: 17", new L10n(json, "en").Format("best_format", 17), "english format");

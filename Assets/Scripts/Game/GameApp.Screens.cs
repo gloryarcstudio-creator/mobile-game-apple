@@ -178,7 +178,8 @@ namespace PipHop
             float y = Mathf.Max(top + 145, H * .25f);
             Ui.Panel(p, 26, y - 50, 338, Mathf.Min(H - bottom, y + 363) - (y - 50), Ui.Paper, 28);
             // The header carries the best news of the attempt: a paid daily goal, a new record, or the usual line.
-            if (goalReward > 0) Ui.Label(p, L.T("ЦЕЛЬ ДНЯ ВЫПОЛНЕНА") + " · +" + goalReward, 195, y - 17, 12, Ui.Coral, true, true);
+            if (goalReward > 0) Ui.Label(p, L.T("ЦЕЛЬ ДНЯ ВЫПОЛНЕНА") + " · +" + (goalReward + milestoneReward), 195, y - 17, 12, Ui.Coral, true, true);
+            else if (milestoneReward > 0) Ui.Label(p, L.T("ДОСТИЖЕНИЕ!") + " · +" + milestoneReward, 195, y - 17, 12, Ui.Coral, true, true);
             else if (recordShown) Ui.Label(p, L.T("НОВЫЙ РЕКОРД!"), 195, y - 17, 12, Ui.Coral, true, true);
             else Ui.Label(p, L.T("ЕЩЁ ОДИН ПРЫЖОК?"), 195, y - 17, 12, Ui.Ink, true, true);
             Ui.Label(p, Engine.Score.ToString(), 195, y + 48, 58, Ui.Ink, true, true);
