@@ -343,6 +343,16 @@ namespace PipHop.CoreTests
             }
             e.Start(12, null);
             Equal(0, e.CloseCalls, "a new attempt starts the count again");
+
+            // The app asks where a paused game returns to, to decide whether to wait for a tap first.
+            e.Pause();
+            Equal(Phase.Waiting, e.PausedFrom, "paused before the first hop");
+            e.Resume();
+            e.Begin();
+            e.Pause();
+            Equal(Phase.Playing, e.PausedFrom, "paused in flight");
+            e.Resume();
+            Equal(Phase.Playing, e.Phase, "resume returns to flight");
         }
 
         private static void ContinueAndDouble()
