@@ -329,7 +329,19 @@ namespace PipHop.CoreTests
             return dir;
         }
 
-        private static Wallet Open(string dir) { return new Wallet(new FileWalletStorage(dir, "wallet-v1.json")); }
+        private static readonly List<FileWalletStorage> opened = new List<FileWalletStorage>();
+
+        /// <summary>
+        /// Opens the wallet as a fresh launch would. Ordinary saves are queued on a worker thread, and the app
+        /// flushes them when it goes to the background, so earlier instances are flushed first here as well.
+        /// </summary>
+        private static Wallet Open(string dir)
+        {
+            foreach (FileWalletStorage earlier in opened) earlier.Flush();
+            FileWalletStorage storage = new FileWalletStorage(dir, "wallet-v1.json");
+            opened.Add(storage);
+            return new Wallet(storage);
+        }
 
         private static void WalletPurchaseReplay()
         {
