@@ -12,6 +12,7 @@ namespace PipHop
     {
         private Text hudScore, hudHint, hudLeaves, hudStreak;
         private int hudScoreValue, hudLeavesValue, hudStreakValue;
+        private float scorePop;
 
         /// <summary>Throws the current screen away and builds the one for the present route and phase.</summary>
         private void Rebuild()
@@ -72,6 +73,7 @@ namespace PipHop
         {
             Transform p = uiRoot;
             Ui.MakeButton(p, L.T("Лавка"), 18, top, 94, 44, false, OpenShop);
+            Ui.MakeButton(p, L.Custom("Цели", "Goals") + " " + Goals.Completed + "/" + DailyGoals.Count, 120, top, 118, 44, false, OpenGoals);
             LeafBalance(p, Wallet.Balance, 246, top, 76, 44, OpenShop);
             Ui.MakeButton(p, "", 333, top, 44, 44, false, OpenSettings, "icon-gear");
             Ui.Label(p, "Pip", 145, top + 112, 48, Ui.Coral, true, true);
@@ -120,6 +122,14 @@ namespace PipHop
                 hudScoreValue = Engine.Score;
                 hudScore.text = hudScoreValue.ToString();
                 hudHint.text = L.T(PaceHint(hudScoreValue));
+                if (!Wallet.ReducedMotion) scorePop = 1;
+            }
+            // The score swells briefly with every gate and settles back.
+            if (scorePop > 0)
+            {
+                scorePop = Mathf.Max(0, scorePop - Time.unscaledDeltaTime * 5);
+                float scale = 1 + .2f * scorePop * scorePop;
+                hudScore.rectTransform.localScale = new Vector3(scale, scale, 1);
             }
             if (Engine.Leaves != hudLeavesValue)
             {
@@ -160,7 +170,10 @@ namespace PipHop
             Scrim();
             float y = Mathf.Max(top + 145, H * .25f);
             Ui.Panel(p, 26, y - 50, 338, Mathf.Min(H - bottom, y + 363) - (y - 50), Ui.Paper, 28);
-            Ui.Label(p, L.T("ЕЩЁ ОДИН ПРЫЖОК?"), 195, y - 17, 12, Ui.Ink, true, true);
+            // The header carries the best news of the attempt: a paid daily goal, a new record, or the usual line.
+            if (goalReward > 0) Ui.Label(p, L.Custom("ЦЕЛЬ ДНЯ ВЫПОЛНЕНА", "DAILY GOAL DONE") + " · +" + goalReward, 195, y - 17, 12, Ui.Coral, true, true);
+            else if (recordShown) Ui.Label(p, L.Custom("НОВЫЙ РЕКОРД!", "NEW BEST!"), 195, y - 17, 12, Ui.Coral, true, true);
+            else Ui.Label(p, L.T("ЕЩЁ ОДИН ПРЫЖОК?"), 195, y - 17, 12, Ui.Ink, true, true);
             Ui.Label(p, Engine.Score.ToString(), 195, y + 48, 58, Ui.Ink, true, true);
             Ui.Label(p, L.Format("best_format", Wallet.Best), 50, y + 81, 14, Ui.Ink, true, false);
             Ui.Picture(p, "GoldenLeaf", 267, y + 75, 19, 20);
