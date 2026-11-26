@@ -44,8 +44,8 @@ namespace PipHop
                     App.Dialogs.Toast(ok ? App.L.Custom("Тестовая покупка выполнена", "Test purchase delivered") : App.L.Custom("Не удалось сохранить", "Could not save"));
                     App.Invalidate();
                 }, true),
-                new DialogButton(App.L.Custom("Ожидание (Pending)", "Pending"), () => App.Dialogs.Toast(App.L.Custom("Покупка ожидает подтверждения", "Purchase pending"))),
-                new DialogButton(App.L.Custom("Отмена", "Cancel"), null));
+                new DialogButton(App.L.Custom("Ожидание (Pending)", "Pending"), () => App.Dialogs.Toast(App.L.T("Покупка ожидает подтверждения"))),
+                new DialogButton(App.L.T("Отмена"), null));
         }
 
         public override void Restore(bool userAction)
@@ -59,11 +59,11 @@ namespace PipHop
     {
         public DisabledStore(GameApp app) : base(app) { }
 
-        public override string Price(string productId) { return App.L.Custom("Недоступно", "Unavailable"); }
+        public override string Price(string productId) { return App.L.T("Недоступно"); }
 
         public override void Buy(string productId)
         {
-            App.Dialogs.Toast(App.L.Custom("Оплата ещё не включена в этой сборке.", "Checkout is not enabled in this build."));
+            App.Dialogs.Toast(App.L.T("Оплата ещё не включена в этой сборке."));
         }
 
         public override void Restore(bool userAction) { }

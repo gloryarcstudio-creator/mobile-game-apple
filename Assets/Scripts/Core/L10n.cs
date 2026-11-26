@@ -37,7 +37,14 @@ namespace PipHop.Core
             return key;
         }
 
-        /// <summary>Strings that exist only in the mobile ports and have no entry in translations.json.</summary>
+        /// <summary>True when this language has its own entry for the key (no fallback involved).</summary>
+        public bool Has(string key)
+        {
+            object value;
+            return strings.TryGetValue(key, out value) && value is string;
+        }
+
+        /// <summary>Russian/English-only strings for QA and test builds; player-facing text goes through <see cref="T"/>.</summary>
         public string Custom(string ru, string en) { return Russian ? ru : en; }
 
         /// <summary>Fills the Apple-style %lld and %@ placeholders of a *_format key in order.</summary>

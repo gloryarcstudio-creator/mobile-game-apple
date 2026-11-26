@@ -228,7 +228,7 @@ namespace PipHop
                     () => Ads.Reward(() => { Wallet.Earn(Engine.DoubleRun()); dirty = true; }));
                 cursor += 58;
             }
-            Ui.MakeButton(p, L.Custom("Ещё раз", "Play again"), 48, cursor, 294, 52, true, () => Ads.Between(StartRun));
+            Ui.MakeButton(p, L.T("Ещё раз"), 48, cursor, 294, 52, true, () => Ads.Between(StartRun));
             cursor += 62;
             Ui.MakeButton(p, L.T("В главное меню"), 48, cursor, 294, 43, false, OpenMenu);
         }
@@ -239,7 +239,7 @@ namespace PipHop
             Ui.Panel(p, 14, top, 362, 110, Ui.Paper, 22);
             Ui.Label(p, (galleryIndex + 1) + " / 14 · " + GalleryWorld(galleryIndex), 195, top + 29, 19, Ui.Ink, true, true);
             Ui.MakeButton(p, "", 26, top + 45, 65, 49, false, () => { galleryIndex = (galleryIndex + 13) % 14; dirty = true; }, "icon-prev");
-            Ui.MakeButton(p, L.Custom("Готово", "Done"), 119, top + 45, 152, 49, true, OpenMenu);
+            Ui.MakeButton(p, L.T("Готово"), 119, top + 45, 152, 49, true, OpenMenu);
             Ui.MakeButton(p, "", 299, top + 45, 65, 49, false, () => { galleryIndex = (galleryIndex + 1) % 14; dirty = true; }, "icon-next");
         }
     }

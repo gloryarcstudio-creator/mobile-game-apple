@@ -56,9 +56,9 @@ namespace PipHop
         public override string Price(string productId)
         {
             Product product = controller != null ? controller.products.WithID(productId) : null;
-            if (product == null || !product.availableToPurchase) return App.L.Custom("Загрузить цену", "Load price");
+            if (product == null || !product.availableToPurchase) return App.L.T("Загрузить цену");
             string price = product.metadata.localizedPriceString;
-            return string.IsNullOrEmpty(price) ? App.L.Custom("Нет цены", "No price") : price;
+            return string.IsNullOrEmpty(price) ? App.L.T("Нет цены") : price;
         }
 
         public override void Buy(string productId)
@@ -66,7 +66,7 @@ namespace PipHop
             Product product = controller != null ? controller.products.WithID(productId) : null;
             if (product == null || !product.availableToPurchase)
             {
-                App.Dialogs.Toast(App.L.Custom("Магазин не вернул товар. Повторяем загрузку.", "The store did not return this product. Reloading."));
+                App.Dialogs.Toast(App.L.T("Магазин не вернул товар. Повторяем загрузку."));
                 Start();
                 return;
             }
@@ -82,7 +82,7 @@ namespace PipHop
                 IGooglePlayStoreExtensions google = extensions.GetExtension<IGooglePlayStoreExtensions>();
                 if (google != null && google.IsPurchasedProductDeferred(product))
                 {
-                    App.Dialogs.Toast(App.L.Custom("Покупка ожидает подтверждения", "Purchase pending"));
+                    App.Dialogs.Toast(App.L.T("Покупка ожидает подтверждения"));
                     return PurchaseProcessingResult.Pending;
                 }
             }
@@ -91,7 +91,7 @@ namespace PipHop
             {
                 // One credit per store transaction: the hashed transaction id is the wallet's delivery token.
                 stored = App.Wallet.Deliver(id, Hash(product.transactionID), 1);
-                if (!stored) App.Dialogs.Toast(App.L.Custom("Ошибка сохранения. Покупка будет повторно проверена.", "Save failed. Purchase delivery will retry."));
+                if (!stored) App.Dialogs.Toast(App.L.T("Не удалось сохранить листья. Покупка будет повторно проверена при запуске."));
             }
             else stored = Catalog.IsPermanent(id) && App.Wallet.GrantPermanent(id);
             App.Invalidate();
