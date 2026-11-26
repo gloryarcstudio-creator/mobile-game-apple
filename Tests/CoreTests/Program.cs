@@ -41,6 +41,7 @@ namespace PipHop.CoreTests
             Run("daily goals: progress, single payout, continue, new day", GoalsProgress);
             Run("achievements: steps pay once, continue, relaunch, 1.7 record", AchievementsProgress);
             Run("day streak: grows, caps, resets, survives relaunch", DayStreakGifts);
+            Run("player statistics persist", PlayerStatistics);
             Run("reward looks: locked, unlocked by achievements, never sold", RewardLooks);
             Run("translations load for every language", Translations);
             Console.WriteLine();
@@ -582,6 +583,43 @@ namespace PipHop.CoreTests
             True(new DayStreak(null).Visit(5) == 5, "works without storage");
         }
 
+        // ---------- statistics ----------
+
+        private static PlayerStats OpenStats(string dir)
+        {
+            foreach (FileWalletStorage earlier in opened) earlier.Flush();
+            FileWalletStorage storage = new FileWalletStorage(dir, "stats-v1.json");
+            opened.Add(storage);
+            return new PlayerStats(storage);
+        }
+
+        private static void PlayerStatistics()
+        {
+            string dir = TempDir();
+            PlayerStats s = OpenStats(dir);
+            Equal(0, s.CloseCalls, "starts empty");
+            s.Report(3);
+            s.Report(0);
+            s.Report(-4);
+            s.Report(2);
+            s.NoteDays(4);
+            s.NoteDays(2);
+            s = OpenStats(dir);
+            Equal(5, s.CloseCalls, "close calls add up and survive a relaunch");
+            Equal(4, s.LongestDays, "longest day streak never goes down");
+            s.NoteDays(6);
+            Equal(6, s.LongestDays, "and grows");
+            s.Report(int.MaxValue);
+            Equal(int.MaxValue, s.CloseCalls, "saturates instead of overflowing");
+            Equal("0", PlayerStats.Average(0, 0), "no runs");
+            Equal("12.5", PlayerStats.Average(25, 2), "one decimal");
+            Equal("3.0", PlayerStats.Average(9, 3), "whole numbers keep the decimal");
+            Equal("0.3", PlayerStats.Average(1, 3), "rounded");
+            PlayerStats loose = new PlayerStats(null);
+            loose.Report(2);
+            Equal(2, loose.CloseCalls, "works without storage");
+        }
+
         // ---------- wallet ----------
 
         private static string TempDir()
@@ -723,7 +761,7 @@ namespace PipHop.CoreTests
                 if (language != "ru")
                     foreach (string key in new[] { "Цели", "Цели дня", "Пролёты за день", "Пролёты за одну попытку", "Листики за день", "Попытки за день", "Новый рекорд!", "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА", "НОВЫЙ РЕКОРД!",
                         "Впритирку!", "Золотой Пип", "Лавровый венок", "Искры чемпиона", "Золотые крылья", "Новый облик открыт!", "Заходи каждый день, чтобы награда росла.", "Достижения", "Всего пролётов", "Лучшая попытка", "Всего листиков", "Всего попыток", "Выполнено целей дня", "ДОСТИЖЕНИЕ!", "все этапы пройдены",
-                        "Отмена", "Купить", "Выйти из игры?", "Выйти", "Остаться", "Меньше движения", "вкл", "выкл", "Закрыть", "Как играть", "Загрузить цену", "Нет цены", "Покупка ожидает подтверждения" })
+                        "Отмена", "Купить", "Выйти из игры?", "Выйти", "Остаться", "Меньше движения", "вкл", "выкл", "Закрыть", "Как играть", "Загрузить цену", "Нет цены", "В среднем за попытку", "Пролётов впритирку", "Дней подряд", "Лучшая серия дней", "Покупка ожидает подтверждения" })
                         True(l.T(key) != key, language + " translates " + key);
             }
             // Every key written as a literal in the game code must exist in every language,
