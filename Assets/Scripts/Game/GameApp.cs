@@ -646,7 +646,7 @@ namespace PipHop
 
         private void OpenStats()
         {
-            int gates = Milestones.Value(Achievements.TotalGates), runs = Milestones.Value(Achievements.TotalRuns);
+            long gates = Milestones.Value(Achievements.TotalGates), runs = Milestones.Value(Achievements.TotalRuns);
             string text = L.Format("best_format", Wallet.Best)
                 + "\n" + L.T("Всего пролётов") + ": " + gates
                 + "\n" + L.T("Всего листиков") + ": " + Milestones.Value(Achievements.TotalLeaves)

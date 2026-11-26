@@ -62,7 +62,7 @@ namespace PipHop.Core
         }
 
         /// <summary>Average gates per run with one decimal, "0" when nothing was played.</summary>
-        public static string Average(int gates, int runs)
+        public static string Average(long gates, long runs)
         {
             if (runs <= 0 || gates <= 0) return "0";
             return (Math.Round(gates * 10.0 / runs) / 10.0).ToString("0.0", CultureInfo.InvariantCulture);
