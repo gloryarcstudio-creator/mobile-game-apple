@@ -94,6 +94,13 @@ namespace PipHop
 
         private static string PaceHint(int score) { return score < 10 ? "Разминка" : score < 30 ? "Разгон" : "Держи ритм"; }
 
+        /// <summary>The line under the score: how far the record is when it is near, otherwise the pace hint.</summary>
+        private string HudHint(int score)
+        {
+            int left = GameEngine.ToRecord(score, bestAtStart);
+            return left > 0 ? L.Format("to_record_format", left) : L.T(PaceHint(score));
+        }
+
         private void BuildHud(bool playable)
         {
             Transform p = uiRoot;
@@ -106,7 +113,7 @@ namespace PipHop
             Ui.Label(p, L.T("ПРОЛЁТЫ"), 30, top + 20, 9, Ui.Ink, true, false);
             hudScoreValue = Engine.Score;
             hudScore = Ui.Label(p, hudScoreValue.ToString(), 31, top + 66, 39, Ui.Ink, true, false);
-            hudHint = Ui.Label(p, L.T(PaceHint(hudScoreValue)), 30, top + 89, 10, Ui.Ink, true, false);
+            hudHint = Ui.Label(p, HudHint(hudScoreValue), 30, top + 89, 10, Ui.Ink, true, false);
             hudLeavesValue = Engine.Leaves;
             hudLeaves = LeafBalance(p, hudLeavesValue, 252, top, 72, 44, null);
             Ui.Panel(p, 241, top + 49, 85, 23, Ui.Paper, 12);
@@ -124,7 +131,7 @@ namespace PipHop
             {
                 hudScoreValue = Engine.Score;
                 hudScore.text = hudScoreValue.ToString();
-                hudHint.text = L.T(PaceHint(hudScoreValue));
+                hudHint.text = HudHint(hudScoreValue);
                 if (!Wallet.ReducedMotion) scorePop = 1;
             }
             // The score swells briefly with every gate and settles back.

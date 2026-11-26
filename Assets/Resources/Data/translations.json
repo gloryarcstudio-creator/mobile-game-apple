@@ -247,7 +247,8 @@
     "Золотые крылья": "Золотые крылья",
     "Новый облик открыт!": "Новый облик открыт!",
     "НОВЫЙ ОБЛИК ОТКРЫТ!": "НОВЫЙ ОБЛИК ОТКРЫТ!",
-    "Облик за достижение": "Облик за достижение"
+    "Облик за достижение": "Облик за достижение",
+    "to_record_format": "До рекорда: %lld"
   },
   "en": {
     "4 предмета в наборе": "4 items in the bundle",
@@ -497,7 +498,8 @@
     "Золотые крылья": "Golden wings",
     "Новый облик открыт!": "New look unlocked!",
     "НОВЫЙ ОБЛИК ОТКРЫТ!": "NEW LOOK UNLOCKED!",
-    "Облик за достижение": "Achievement reward"
+    "Облик за достижение": "Achievement reward",
+    "to_record_format": "Best in %lld"
   },
   "cs": {
     "4 предмета в наборе": "4 předměty v balíčku",
@@ -747,7 +749,8 @@
     "Золотые крылья": "Zlatá křídla",
     "Новый облик открыт!": "Nový vzhled odemčen!",
     "НОВЫЙ ОБЛИК ОТКРЫТ!": "NOVÝ VZHLED ODEMČEN!",
-    "Облик за достижение": "Odměna za úspěch"
+    "Облик за достижение": "Odměna za úspěch",
+    "to_record_format": "Do rekordu: %lld"
   },
   "de": {
     "4 предмета в наборе": "4 Teile im Paket",
@@ -997,7 +1000,8 @@
     "Золотые крылья": "Goldene Flügel",
     "Новый облик открыт!": "Neuer Look freigeschaltet!",
     "НОВЫЙ ОБЛИК ОТКРЫТ!": "NEUER LOOK FREIGESCHALTET!",
-    "Облик за достижение": "Belohnung für Erfolg"
+    "Облик за достижение": "Belohnung für Erfolg",
+    "to_record_format": "Rekord in %lld"
   },
   "fr": {
     "4 предмета в наборе": "4 objets dans le pack",
@@ -1247,7 +1251,8 @@
     "Золотые крылья": "Ailes dorées",
     "Новый облик открыт!": "Nouveau look débloqué !",
     "НОВЫЙ ОБЛИК ОТКРЫТ!": "NOUVEAU LOOK DÉBLOQUÉ !",
-    "Облик за достижение": "Récompense de succès"
+    "Облик за достижение": "Récompense de succès",
+    "to_record_format": "Record dans %lld"
   },
   "es": {
     "4 предмета в наборе": "4 objetos en el paquete",
@@ -1497,7 +1502,8 @@
     "Золотые крылья": "Alas doradas",
     "Новый облик открыт!": "¡Nuevo aspecto desbloqueado!",
     "НОВЫЙ ОБЛИК ОТКРЫТ!": "¡NUEVO ASPECTO DESBLOQUEADO!",
-    "Облик за достижение": "Premio por logro"
+    "Облик за достижение": "Premio por logro",
+    "to_record_format": "Récord en %lld"
   },
   "it": {
     "4 предмета в наборе": "4 oggetti nel pacchetto",
@@ -1747,7 +1753,8 @@
     "Золотые крылья": "Ali dorate",
     "Новый облик открыт!": "Nuovo look sbloccato!",
     "НОВЫЙ ОБЛИК ОТКРЫТ!": "NUOVO LOOK SBLOCCATO!",
-    "Облик за достижение": "Premio per traguardo"
+    "Облик за достижение": "Premio per traguardo",
+    "to_record_format": "Record tra %lld"
   },
   "pt-BR": {
     "4 предмета в наборе": "4 itens no pacote",
@@ -1997,7 +2004,8 @@
     "Золотые крылья": "Asas douradas",
     "Новый облик открыт!": "Novo visual liberado!",
     "НОВЫЙ ОБЛИК ОТКРЫТ!": "NOVO VISUAL LIBERADO!",
-    "Облик за достижение": "Prêmio por conquista"
+    "Облик за достижение": "Prêmio por conquista",
+    "to_record_format": "Recorde em %lld"
   },
   "pl": {
     "4 предмета в наборе": "4 przedmioty w pakiecie",
@@ -2247,7 +2255,8 @@
     "Золотые крылья": "Złote skrzydła",
     "Новый облик открыт!": "Nowy wygląd odblokowany!",
     "НОВЫЙ ОБЛИК ОТКРЫТ!": "NOWY WYGLĄD ODBLOKOWANY!",
-    "Облик за достижение": "Nagroda za osiągnięcie"
+    "Облик за достижение": "Nagroda za osiągnięcie",
+    "to_record_format": "Do rekordu: %lld"
   },
   "uk": {
     "4 предмета в наборе": "4 предмети в наборі",
@@ -2497,7 +2506,8 @@
     "Золотые крылья": "Золоті крила",
     "Новый облик открыт!": "Новий вигляд відкрито!",
     "НОВЫЙ ОБЛИК ОТКРЫТ!": "НОВИЙ ВИГЛЯД ВІДКРИТО!",
-    "Облик за достижение": "Вигляд за досягнення"
+    "Облик за достижение": "Вигляд за досягнення",
+    "to_record_format": "До рекорду: %lld"
   },
   "tr": {
     "4 предмета в наборе": "Pakette 4 öğe",
@@ -2747,7 +2757,8 @@
     "Золотые крылья": "Altın kanatlar",
     "Новый облик открыт!": "Yeni görünüm açıldı!",
     "НОВЫЙ ОБЛИК ОТКРЫТ!": "YENİ GÖRÜNÜM AÇILDI!",
-    "Облик за достижение": "Başarı ödülü"
+    "Облик за достижение": "Başarı ödülü",
+    "to_record_format": "Rekora %lld"
   },
   "zh-Hans": {
     "4 предмета в наборе": "礼包内含4件物品",
@@ -2997,6 +3008,7 @@
     "Золотые крылья": "黄金翅膀",
     "Новый облик открыт!": "新造型已解锁！",
     "НОВЫЙ ОБЛИК ОТКРЫТ!": "新造型已解锁！",
-    "Облик за достижение": "成就奖励"
+    "Облик за достижение": "成就奖励",
+    "to_record_format": "距纪录 %lld"
   }
 }
