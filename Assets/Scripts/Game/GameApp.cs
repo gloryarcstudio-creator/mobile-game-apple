@@ -37,8 +37,10 @@ namespace PipHop
         public Achievements Milestones { get; private set; }
 
         public DayStreak Visits { get; private set; }
+        public PlayerStats Stats { get; private set; }
 
-        private FileWalletStorage storage, goalsStorage, progressStorage, streakStorage;
+        private FileWalletStorage storage, goalsStorage, progressStorage, streakStorage, statsStorage;
+        private int closeReported;
         /// <summary>Leaves paid for achievement steps when the current attempt ended.</summary>
         private int milestoneReward;
         /// <summary>Title of the reward look unlocked when the current attempt ended, or null.</summary>
@@ -90,6 +92,9 @@ namespace PipHop
             Wallet.GrantRewards(Milestones);
             streakStorage = new FileWalletStorage(directory, "streak-v1.json");
             Visits = new DayStreak(streakStorage);
+            statsStorage = new FileWalletStorage(directory, "stats-v1.json");
+            Stats = new PlayerStats(statsStorage);
+            Stats.NoteDays(Visits.Days);
             if (!Wallet.StorageHealthy) Debug.LogError("PipHop: wallet unreadable; paid delivery disabled. " + Wallet.LoadError);
             ReducedMotion = Wallet.ReducedMotion;
             TextAsset translations = Resources.Load<TextAsset>("Data/translations");
@@ -124,6 +129,7 @@ namespace PipHop
         {
             if (route != RouteGame || Engine.Phase != Phase.Ready || Dialogs.IsOpen) return;
             int gift = Visits.Visit(Today());
+            Stats.NoteDays(Visits.Days);
             if (gift <= 0) return;
             Wallet.Earn(gift);
             Dialogs.Alert(L.Format("visit_title_format", Visits.Days), L.Format("visit_gift_format", gift) + "\n" + L.T("Заходи каждый день, чтобы награда росла."), null, new DialogButton("OK", null, true));
@@ -368,6 +374,7 @@ namespace PipHop
                 goalsStorage.Flush();
                 progressStorage.Flush();
                 streakStorage.Flush();
+                statsStorage.Flush();
             }
             else
             {
@@ -387,6 +394,7 @@ namespace PipHop
             goalsStorage.Flush();
             progressStorage.Flush();
             streakStorage.Flush();
+            statsStorage.Flush();
         }
 
         // ---------- sound, haptics, messages ----------
@@ -465,6 +473,9 @@ namespace PipHop
                 Wallet.Earn(reward);
             }
             int steps = Milestones.Report(Engine.Score, Engine.Leaves, Goals.PaidCount - goalsPaid);
+            // A continued run crashes twice; only the close calls since the last report are new.
+            Stats.Report(Engine.CloseCalls - closeReported);
+            closeReported = Engine.CloseCalls;
             if (steps > 0)
             {
                 milestoneReward += steps;
@@ -548,6 +559,7 @@ namespace PipHop
             milestoneReward = 0;
             unlockedLook = null;
             bestAtStart = Wallet.Best;
+            closeReported = 0;
             goalReward = 0;
             recordShown = false;
             Wallet.LastWorld = Engine.StartWorld();
@@ -627,7 +639,23 @@ namespace PipHop
                 text += (text.Length > 0 ? "\n" : "") + L.T(TrackNames[track]) + ": " + state;
             }
             text += "\n\n" + L.T("Листики за этапы начисляются сразу.");
-            Dialogs.Alert(L.T("Достижения") + " " + Milestones.Earned + "/" + Achievements.TotalSteps, text, null, new DialogButton("OK", null, true));
+            Dialogs.Alert(L.T("Достижения") + " " + Milestones.Earned + "/" + Achievements.TotalSteps, text, null,
+                new DialogButton("OK", null, true),
+                new DialogButton(L.T("Статистика"), OpenStats));
+        }
+
+        private void OpenStats()
+        {
+            long gates = Milestones.Value(Achievements.TotalGates), runs = Milestones.Value(Achievements.TotalRuns);
+            string text = L.Format("best_format", Wallet.Best)
+                + "\n" + L.T("Всего пролётов") + ": " + gates
+                + "\n" + L.T("Всего листиков") + ": " + Milestones.Value(Achievements.TotalLeaves)
+                + "\n" + L.T("Всего попыток") + ": " + runs
+                + "\n" + L.T("В среднем за попытку") + ": " + PlayerStats.Average(gates, runs)
+                + "\n" + L.T("Пролётов впритирку") + ": " + Stats.CloseCalls
+                + "\n" + L.T("Дней подряд") + ": " + Visits.Days
+                + "\n" + L.T("Лучшая серия дней") + ": " + Stats.LongestDays;
+            Dialogs.Alert(L.T("Статистика"), text, null, new DialogButton("OK", null, true));
         }
 
         private void OpenSettings()

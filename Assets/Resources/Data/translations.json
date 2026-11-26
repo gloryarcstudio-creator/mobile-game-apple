@@ -267,7 +267,12 @@
     "Нет цены": "Нет цены",
     "Магазин не вернул товар. Повторяем загрузку.": "Магазин не вернул товар. Повторяем загрузку.",
     "Оплата ещё не включена в этой сборке.": "Оплата ещё не включена в этой сборке.",
-    "Адрес политики будет подключён перед публикацией.": "Адрес политики будет подключён перед публикацией."
+    "Адрес политики будет подключён перед публикацией.": "Адрес политики будет подключён перед публикацией.",
+    "Статистика": "Статистика",
+    "В среднем за попытку": "В среднем за попытку",
+    "Пролётов впритирку": "Пролётов впритирку",
+    "Дней подряд": "Дней подряд",
+    "Лучшая серия дней": "Лучшая серия дней"
   },
   "en": {
     "4 предмета в наборе": "4 items in the bundle",
@@ -537,7 +542,12 @@
     "Нет цены": "No price",
     "Магазин не вернул товар. Повторяем загрузку.": "The store did not return this item. Reloading.",
     "Оплата ещё не включена в этой сборке.": "Checkout is not enabled in this build.",
-    "Адрес политики будет подключён перед публикацией.": "The privacy policy link will be added before release."
+    "Адрес политики будет подключён перед публикацией.": "The privacy policy link will be added before release.",
+    "Статистика": "Statistics",
+    "В среднем за попытку": "Average per run",
+    "Пролётов впритирку": "Close calls",
+    "Дней подряд": "Days in a row",
+    "Лучшая серия дней": "Longest day streak"
   },
   "cs": {
     "4 предмета в наборе": "4 předměty v balíčku",
@@ -807,7 +817,12 @@
     "Нет цены": "Bez ceny",
     "Магазин не вернул товар. Повторяем загрузку.": "Obchod položku nevrátil. Načítáme znovu.",
     "Оплата ещё не включена в этой сборке.": "Platby v této verzi ještě nejsou zapnuté.",
-    "Адрес политики будет подключён перед публикацией.": "Odkaz na zásady bude doplněn před vydáním."
+    "Адрес политики будет подключён перед публикацией.": "Odkaz na zásady bude doplněn před vydáním.",
+    "Статистика": "Statistiky",
+    "В среднем за попытку": "Průměr na pokus",
+    "Пролётов впритирку": "Průletů těsně",
+    "Дней подряд": "Dní v řadě",
+    "Лучшая серия дней": "Nejdelší série dní"
   },
   "de": {
     "4 предмета в наборе": "4 Teile im Paket",
@@ -1077,7 +1092,12 @@
     "Нет цены": "Kein Preis",
     "Магазин не вернул товар. Повторяем загрузку.": "Der Store hat den Artikel nicht geliefert. Wird neu geladen.",
     "Оплата ещё не включена в этой сборке.": "Bezahlen ist in dieser Version noch nicht aktiviert.",
-    "Адрес политики будет подключён перед публикацией.": "Der Link zur Datenschutzerklärung wird vor der Veröffentlichung ergänzt."
+    "Адрес политики будет подключён перед публикацией.": "Der Link zur Datenschutzerklärung wird vor der Veröffentlichung ergänzt.",
+    "Статистика": "Statistik",
+    "В среднем за попытку": "Durchschnitt pro Versuch",
+    "Пролётов впритирку": "Knappe Durchflüge",
+    "Дней подряд": "Tage in Folge",
+    "Лучшая серия дней": "Längste Tagesserie"
   },
   "fr": {
     "4 предмета в наборе": "4 objets dans le pack",
@@ -1347,7 +1367,12 @@
     "Нет цены": "Pas de prix",
     "Магазин не вернул товар. Повторяем загрузку.": "La boutique n’a pas renvoyé cet article. Nouveau chargement.",
     "Оплата ещё не включена в этой сборке.": "Le paiement n’est pas encore activé dans cette version.",
-    "Адрес политики будет подключён перед публикацией.": "Le lien vers la politique sera ajouté avant la sortie."
+    "Адрес политики будет подключён перед публикацией.": "Le lien vers la politique sera ajouté avant la sortie.",
+    "Статистика": "Statistiques",
+    "В среднем за попытку": "Moyenne par essai",
+    "Пролётов впритирку": "Passages de justesse",
+    "Дней подряд": "Jours d’affilée",
+    "Лучшая серия дней": "Plus longue série de jours"
   },
   "es": {
     "4 предмета в наборе": "4 objetos en el paquete",
@@ -1617,7 +1642,12 @@
     "Нет цены": "Sin precio",
     "Магазин не вернул товар. Повторяем загрузку.": "La tienda no devolvió este artículo. Recargando.",
     "Оплата ещё не включена в этой сборке.": "El pago aún no está activado en esta versión.",
-    "Адрес политики будет подключён перед публикацией.": "El enlace a la política se añadirá antes del lanzamiento."
+    "Адрес политики будет подключён перед публикацией.": "El enlace a la política se añadirá antes del lanzamiento.",
+    "Статистика": "Estadísticas",
+    "В среднем за попытку": "Media por intento",
+    "Пролётов впритирку": "Pasos por los pelos",
+    "Дней подряд": "Días seguidos",
+    "Лучшая серия дней": "Racha de días más larga"
   },
   "it": {
     "4 предмета в наборе": "4 oggetti nel pacchetto",
@@ -1887,7 +1917,12 @@
     "Нет цены": "Nessun prezzo",
     "Магазин не вернул товар. Повторяем загрузку.": "Lo store non ha restituito l’articolo. Ricarico.",
     "Оплата ещё не включена в этой сборке.": "Il pagamento non è ancora attivo in questa versione.",
-    "Адрес политики будет подключён перед публикацией.": "Il link all’informativa verrà aggiunto prima della pubblicazione."
+    "Адрес политики будет подключён перед публикацией.": "Il link all’informativa verrà aggiunto prima della pubblicazione.",
+    "Статистика": "Statistiche",
+    "В среднем за попытку": "Media per tentativo",
+    "Пролётов впритирку": "Passaggi al pelo",
+    "Дней подряд": "Giorni di fila",
+    "Лучшая серия дней": "Serie di giorni più lunga"
   },
   "pt-BR": {
     "4 предмета в наборе": "4 itens no pacote",
@@ -2157,7 +2192,12 @@
     "Нет цены": "Sem preço",
     "Магазин не вернул товар. Повторяем загрузку.": "A loja não retornou este item. Recarregando.",
     "Оплата ещё не включена в этой сборке.": "O pagamento ainda não está ativado nesta versão.",
-    "Адрес политики будет подключён перед публикацией.": "O link da política será adicionado antes do lançamento."
+    "Адрес политики будет подключён перед публикацией.": "O link da política será adicionado antes do lançamento.",
+    "Статистика": "Estatísticas",
+    "В среднем за попытку": "Média por tentativa",
+    "Пролётов впритирку": "Passagens por um triz",
+    "Дней подряд": "Dias seguidos",
+    "Лучшая серия дней": "Maior sequência de dias"
   },
   "pl": {
     "4 предмета в наборе": "4 przedmioty w pakiecie",
@@ -2427,7 +2467,12 @@
     "Нет цены": "Brak ceny",
     "Магазин не вернул товар. Повторяем загрузку.": "Sklep nie zwrócił tego przedmiotu. Wczytujemy ponownie.",
     "Оплата ещё не включена в этой сборке.": "Płatności nie są jeszcze włączone w tej wersji.",
-    "Адрес политики будет подключён перед публикацией.": "Link do polityki zostanie dodany przed premierą."
+    "Адрес политики будет подключён перед публикацией.": "Link do polityki zostanie dodany przed premierą.",
+    "Статистика": "Statystyki",
+    "В среднем за попытку": "Średnio na próbę",
+    "Пролётов впритирку": "Przeloty na styk",
+    "Дней подряд": "Dni z rzędu",
+    "Лучшая серия дней": "Najdłuższa seria dni"
   },
   "uk": {
     "4 предмета в наборе": "4 предмети в наборі",
@@ -2697,7 +2742,12 @@
     "Нет цены": "Немає ціни",
     "Магазин не вернул товар. Повторяем загрузку.": "Магазин не повернув товар. Завантажуємо знову.",
     "Оплата ещё не включена в этой сборке.": "Оплату ще не ввімкнено в цій збірці.",
-    "Адрес политики будет подключён перед публикацией.": "Посилання на політику буде додано перед публікацією."
+    "Адрес политики будет подключён перед публикацией.": "Посилання на політику буде додано перед публікацією.",
+    "Статистика": "Статистика",
+    "В среднем за попытку": "У середньому за спробу",
+    "Пролётов впритирку": "Прольотів упритул",
+    "Дней подряд": "Днів поспіль",
+    "Лучшая серия дней": "Найдовша серія днів"
   },
   "tr": {
     "4 предмета в наборе": "Pakette 4 öğe",
@@ -2967,7 +3017,12 @@
     "Нет цены": "Fiyat yok",
     "Магазин не вернул товар. Повторяем загрузку.": "Mağaza bu ürünü döndürmedi. Yeniden yükleniyor.",
     "Оплата ещё не включена в этой сборке.": "Bu sürümde ödeme henüz etkin değil.",
-    "Адрес политики будет подключён перед публикацией.": "Politika bağlantısı yayından önce eklenecek."
+    "Адрес политики будет подключён перед публикацией.": "Politika bağlantısı yayından önce eklenecek.",
+    "Статистика": "İstatistikler",
+    "В среднем за попытку": "Deneme başına ortalama",
+    "Пролётов впритирку": "Kıl payı geçişler",
+    "Дней подряд": "Art arda gün",
+    "Лучшая серия дней": "En uzun gün serisi"
   },
   "zh-Hans": {
     "4 предмета в наборе": "礼包内含4件物品",
@@ -3237,6 +3292,11 @@
     "Нет цены": "暂无价格",
     "Магазин не вернул товар. Повторяем загрузку.": "商店未返回该商品，正在重新加载。",
     "Оплата ещё не включена в этой сборке.": "此版本尚未开启支付。",
-    "Адрес политики будет подключён перед публикацией.": "隐私政策链接将在发布前添加。"
+    "Адрес политики будет подключён перед публикацией.": "隐私政策链接将在发布前添加。",
+    "Статистика": "统计",
+    "В среднем за попытку": "每次平均",
+    "Пролётов впритирку": "惊险穿越",
+    "Дней подряд": "连续天数",
+    "Лучшая серия дней": "最长连续天数"
   }
 }
