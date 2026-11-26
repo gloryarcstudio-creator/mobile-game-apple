@@ -56,7 +56,7 @@ namespace PipHop
             Ui.Panel(c, 16, y, 358, 91, Ui.Paper, 22);
             Pip(c, 65, y + 44, 55, Selected(Catalog.Apples), Selected(Catalog.Hats), null, Selected(Catalog.Wings), true);
             Ui.Label(c, L.T("Новый образ Пипа"), 119, y + 28, 17, Ui.Ink, true, false);
-            Ui.Paragraph(c, L.Custom("Все 14 миров бесплатны. Украшения — на твой вкус.", "All 14 worlds are free. Dress Pip your way."), 119, y + 51, 233, 12, Ui.Ink, false);
+            Ui.Paragraph(c, L.T("Все 14 миров бесплатны. Украшения — на твой вкус."), 119, y + 51, 233, 12, Ui.Ink, false);
             y += 107;
 
             if (shopTab == 0) y = BuildWardrobe(c, y);
@@ -178,12 +178,12 @@ namespace PipHop
             {
                 Dialogs.Alert(null, L.Format("missing_format", item.Price - Wallet.Balance), null,
                     new DialogButton(L.T("Пополнить листья"), () => ShowShopTab(1), true),
-                    new DialogButton(L.Custom("Отмена", "Cancel"), null));
+                    new DialogButton(L.T("Отмена"), null));
                 return;
             }
             Dialogs.Alert(L.T(item.Title), L.T("Купить за") + " " + item.Price + " · " + L.Format("balance_after_format", Wallet.Balance - item.Price), null,
-                new DialogButton(L.Custom("Купить", "Buy"), () => { Wallet.Buy(item); Haptic(); dirty = true; }, true),
-                new DialogButton(L.Custom("Отмена", "Cancel"), null));
+                new DialogButton(L.T("Купить"), () => { Wallet.Buy(item); Haptic(); dirty = true; }, true),
+                new DialogButton(L.T("Отмена"), null));
         }
 
         // ---------- tab 1: leaf packs ----------
@@ -200,7 +200,7 @@ namespace PipHop
                 ShopButton(c, Store.Price(id), 32, y + 62, 326, 40, true, () => Store.Buy(product));
                 y += 126;
             }
-            return Ui.Paragraph(c, L.Custom("Кошелёк хранится на этом устройстве. Удаление игры удаляет листья. Облачного переноса пока нет.", "Wallet is stored on this device. Deleting the game removes leaves. Cloud transfer is not available yet."), 23, y + 15, 344, 12, Ui.Ink, true) + 18;
+            return Ui.Paragraph(c, L.T("Покупные листья сохраняются на этом устройстве. Не удаляй игру: облачного кошелька пока нет."), 23, y + 15, 344, 12, Ui.Ink, true) + 18;
         }
 
         // ---------- tab 2: paid bundles and leaf collections ----------
@@ -223,7 +223,7 @@ namespace PipHop
                     Ui.Panel(c, 30, y + 12, 330, 121, Ui.Rgb(winter ? 0xDEF4FB : 0xE9DDF6), 18);
                     Pip(c, 195, y + 73, 88, winter ? "apple-ice" : "apple-cosmic", winter ? "hat-wizard" : "hat-crown", winter ? "trail-snow" : "trail-star", winter ? "wings-ice" : "wings-star", false);
                     Ui.Label(c, L.T(winter ? "Зимняя сказка" : "Звёздный сад"), 34, y + 164, 22, Ui.Ink, true, false);
-                    Ui.Label(c, L.Custom("6 предметов в наборе", "6 items in bundle"), 34, y + 184, 12, Ui.Ink, false, false);
+                    Ui.Label(c, L.T("6 предметов в наборе"), 34, y + 184, 12, Ui.Ink, false, false);
                 }
                 if (Wallet.Entitlements.Contains(id)) ShopButton(c, L.T("Куплено ✓"), 30, y + cardHeight - 49, 330, 40, false, null);
                 else ShopButton(c, Store.Price(id), 30, y + cardHeight - 49, 330, 40, true, () => Store.Buy(product));
@@ -239,7 +239,7 @@ namespace PipHop
                 // Collection ids are ordered apple, hat, wings, trail, weather.
                 Pip(c, 195, y + 62, 68, group.Ids[0], group.Ids[1], group.Ids[3], group.Ids[2], true);
                 Ui.Label(c, L.T(group.Title), 33, y + 134, 19, Ui.Ink, true, false);
-                Ui.Label(c, L.Custom("5 предметов · скидка 20%", "5 items · 20% off"), 33, y + 153, 12, Ui.Ink, false, false);
+                Ui.Label(c, L.T("5 предметов • скидка 20%"), 33, y + 153, 12, Ui.Ink, false, false);
                 if (cost == 0) ShopButton(c, L.T("Выбрать"), 30, y + 162, 330, 31, false, () => { Wallet.EquipCollection(group); dirty = true; });
                 else ShopButton(c, cost.ToString(), 30, y + 162, 330, 31, true, () => BuyCollection(group), "GoldenLeaf");
                 y += 215;
@@ -250,13 +250,13 @@ namespace PipHop
         private void BuyCollection(Catalog.Collection group)
         {
             Dialogs.Alert(L.T(group.Title), L.T("Купить за") + " " + group.Cost(Wallet.Owned), null,
-                new DialogButton(L.Custom("Купить", "Buy"), () =>
+                new DialogButton(L.T("Купить"), () =>
                 {
                     if (Wallet.BuyCollection(group)) Haptic();
                     else ShowShopTab(1); // not enough leaves: go to the leaf packs
                     dirty = true;
                 }, true),
-                new DialogButton(L.Custom("Отмена", "Cancel"), null));
+                new DialogButton(L.T("Отмена"), null));
         }
     }
 }

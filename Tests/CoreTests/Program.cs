@@ -722,9 +722,25 @@ namespace PipHop.CoreTests
                 // "готово" is left out: the Ukrainian word is spelled the same as the Russian key.
                 if (language != "ru")
                     foreach (string key in new[] { "Цели", "Цели дня", "Пролёты за день", "Пролёты за одну попытку", "Листики за день", "Попытки за день", "Новый рекорд!", "ЦЕЛЬ ДНЯ ВЫПОЛНЕНА", "НОВЫЙ РЕКОРД!",
-                        "Впритирку!", "Золотой Пип", "Лавровый венок", "Искры чемпиона", "Золотые крылья", "Новый облик открыт!", "Заходи каждый день, чтобы награда росла.", "Достижения", "Всего пролётов", "Лучшая попытка", "Всего листиков", "Всего попыток", "Выполнено целей дня", "ДОСТИЖЕНИЕ!", "все этапы пройдены" })
+                        "Впритирку!", "Золотой Пип", "Лавровый венок", "Искры чемпиона", "Золотые крылья", "Новый облик открыт!", "Заходи каждый день, чтобы награда росла.", "Достижения", "Всего пролётов", "Лучшая попытка", "Всего листиков", "Всего попыток", "Выполнено целей дня", "ДОСТИЖЕНИЕ!", "все этапы пройдены",
+                        "Отмена", "Купить", "Выйти из игры?", "Выйти", "Остаться", "Меньше движения", "вкл", "выкл", "Закрыть", "Как играть", "Загрузить цену", "Нет цены", "Покупка ожидает подтверждения" })
                         True(l.T(key) != key, language + " translates " + key);
             }
+            // Every key written as a literal in the game code must exist in every language,
+            // otherwise the player sees the Russian key instead of a translation.
+            var pattern = new System.Text.RegularExpressions.Regex("L\\.(?:T|Format)\\(\"((?:[^\"\\\\]|\\\\.)*)\"");
+            int literals = 0;
+            var byLanguage = new Dictionary<string, L10n>();
+            foreach (string language in L10n.Languages) byLanguage[language] = new L10n(json, language);
+            foreach (string file in Directory.GetFiles(Path.Combine(root, "Assets", "Scripts"), "*.cs", SearchOption.AllDirectories))
+                foreach (System.Text.RegularExpressions.Match match in pattern.Matches(File.ReadAllText(file)))
+                {
+                    literals++;
+                    string key = match.Groups[1].Value;
+                    foreach (string language in L10n.Languages)
+                        True(byLanguage[language].Has(key), language + " has key used in code: " + key);
+                }
+            True(literals > 50, "code scan found translation keys");
             Equal("Best: 17", new L10n(json, "en").Format("best_format", 17), "english format");
             Equal("Рекорд: 5", new L10n(json, "ru").Format("best_format", 5), "russian format");
             Equal("Play", new L10n(json, "xx").T("Играть"), "unknown language falls back to English");

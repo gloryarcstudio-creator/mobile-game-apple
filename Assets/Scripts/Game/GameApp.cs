@@ -581,9 +581,9 @@ namespace PipHop
                 case Phase.Paused: ResumeRun(); break;
                 case Phase.Over: OpenMenu(); break;
                 default:
-                    Dialogs.Alert(null, L.Custom("Выйти из игры?", "Exit game?"), null,
-                        new DialogButton(L.Custom("Выйти", "Exit"), Application.Quit, true),
-                        new DialogButton(L.Custom("Остаться", "Stay"), null));
+                    Dialogs.Alert(null, L.T("Выйти из игры?"), null,
+                        new DialogButton(L.T("Выйти"), Application.Quit, true),
+                        new DialogButton(L.T("Остаться"), null));
                     break;
             }
             dirty = true;
@@ -632,16 +632,17 @@ namespace PipHop
 
         private void OpenSettings()
         {
-            string on = "ON", off = "OFF";
+            string on = L.T("вкл"), off = L.T("выкл");
             string[] labels =
             {
-                L.Custom("Звук: ", "Sound: ") + (Wallet.Sound ? on : off),
-                L.Custom("Вибрация: ", "Haptics: ") + (Wallet.Haptics ? on : off),
-                L.Custom("Меньше движения: ", "Reduce motion: ") + (Wallet.ReducedMotion ? on : off),
+                L.T("Звуки") + ": " + (Wallet.Sound ? on : off),
+                L.T("Вибрация") + ": " + (Wallet.Haptics ? on : off),
+                L.T("Меньше движения") + ": " + (Wallet.ReducedMotion ? on : off),
+                L.T("Как играть"),
                 L.T("Все 14 окружений"),
-                L.Custom("Рекламные настройки", "Ad privacy options"),
+                L.T("Настройки рекламной конфиденциальности"),
                 L.T("Восстановить покупки"),
-                L.Custom("Политика конфиденциальности", "Privacy policy"),
+                L.T("Политика конфиденциальности"),
                 "Pip & Hop · " + Application.version
             };
             Dialogs.Choose(L.T("Настройки"), labels, index =>
@@ -651,17 +652,26 @@ namespace PipHop
                     case 0: Wallet.Sound = !Wallet.Sound; break;
                     case 1: Wallet.Haptics = !Wallet.Haptics; break;
                     case 2: Wallet.ReducedMotion = !Wallet.ReducedMotion; ReducedMotion = Wallet.ReducedMotion; break;
-                    case 3: Engine.Menu(); route = RouteGallery; galleryIndex = 0; break;
-                    case 4: Ads.ShowPrivacyOptions(); break;
-                    case 5: Store.Restore(true); break;
-                    case 6:
+                    case 3: OpenHowToPlay(); break;
+                    case 4: Engine.Menu(); route = RouteGallery; galleryIndex = 0; break;
+                    case 5: Ads.ShowPrivacyOptions(); break;
+                    case 6: Store.Restore(true); break;
+                    case 7:
                         if (Config.HasPrivacyUrl) Application.OpenURL(Config.PrivacyUrl);
-                        else Dialogs.Alert(null, L.Custom("Адрес политики будет подключён перед публикацией.", "The privacy policy URL will be configured before publication."), null, new DialogButton("OK", null, true));
+                        else Dialogs.Alert(null, L.T("Адрес политики будет подключён перед публикацией."), null, new DialogButton("OK", null, true));
                         break;
                 }
                 Wallet.Save();
                 dirty = true;
-            }, L.Custom("Закрыть", "Close"));
+            }, L.T("Закрыть"));
+        }
+
+        private void OpenHowToPlay()
+        {
+            string text = L.T("Коснись экрана — яблочко подпрыгнет. Пролетай между стволами и собирай золотые листики.")
+                + "\n\n" + L.T("Пролёт = 1 очко. Золотой листик = 1 листик в кошельке. За 5 листиков подряд — ещё 2. Пропущенный листик сбрасывает только серию. Размер яблочка не зависит от его оформления.")
+                + "\n\n" + L.T("Фон меняется каждые 29 очков; с 500 — золотой сад.");
+            Dialogs.Alert(L.T("Как играть"), text, null, new DialogButton(L.T("Понятно"), null, true));
         }
     }
 }
