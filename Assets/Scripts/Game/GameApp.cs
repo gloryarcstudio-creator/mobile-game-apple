@@ -391,9 +391,11 @@ namespace PipHop
 
         // ---------- sound, haptics, messages ----------
 
-        private void Cue(AudioClip clip)
+        private void Cue(AudioClip clip, float pitch = 1)
         {
-            if (Wallet.Sound && clip != null) speaker.PlayOneShot(clip, .32f);
+            if (!Wallet.Sound || clip == null) return;
+            speaker.pitch = pitch;
+            speaker.PlayOneShot(clip, .32f);
         }
 
         private void Haptic()
@@ -418,7 +420,8 @@ namespace PipHop
         void IGameEvents.Leaf(int amount)
         {
             Wallet.Earn(amount);
-            Cue(ringCue);
+            // The chime climbs with the streak and peaks on the bonus that ends it.
+            Cue(ringCue, amount > 1 ? 1.35f : 1 + .07f * Mathf.Min(Engine.Streak, 4));
             Haptic();
             if (amount > 1) Feedback(L.T("Серия +2!"));
         }

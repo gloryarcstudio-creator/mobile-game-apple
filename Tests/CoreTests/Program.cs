@@ -329,6 +329,12 @@ namespace PipHop.CoreTests
             Near(3.5, GameEngine.Clearance(380, 200, 400), 1e-9, "near the upper log");
             True(GameEngine.Clearance(210, 200, 400) < 0, "overlap is negative");
 
+            Equal(0, GameEngine.ToRecord(3, 0), "no record yet");
+            Equal(0, GameEngine.ToRecord(5, 40), "far from the record");
+            Equal(10, GameEngine.ToRecord(31, 40), "ten gates to beat 40");
+            Equal(1, GameEngine.ToRecord(40, 40), "level with the record: one more");
+            Equal(0, GameEngine.ToRecord(41, 40), "record already beaten");
+
             // Fly with a simple autopilot that aims at the middle of the next gap and count what the engine saw.
             GameEngine e = new GameEngine();
             e.Start(11, null);
@@ -710,6 +716,7 @@ namespace PipHop.CoreTests
                 if (language != "ru") True(l.T("Играть") != "Играть", language + " translates Play");
                 True(l.Format("best_format", 17).Contains("17"), language + " best_format");
                 True(!l.Format("streak_format", 3).Contains("%"), language + " streak_format");
+                True(l.Format("to_record_format", 7).Contains("7") && !l.Format("to_record_format", 7).Contains("%"), language + " to_record_format");
                 True(l.Format("visit_title_format", 4).Contains("4") && !l.Format("visit_title_format", 4).Contains("%"), language + " visit_title_format");
                 True(l.Format("visit_gift_format", 25).Contains("25") && !l.Format("visit_gift_format", 25).Contains("%"), language + " visit_gift_format");
                 // "готово" is left out: the Ukrainian word is spelled the same as the Russian key.

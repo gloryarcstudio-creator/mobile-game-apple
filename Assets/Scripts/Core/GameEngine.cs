@@ -293,6 +293,17 @@ namespace PipHop.Core
             if (Events != null) Events.Finished();
         }
 
+        /// <summary>
+        /// Gates still needed to beat the record that stood when the attempt began, when that is close enough
+        /// to be worth telling (1 to 10); otherwise 0. No record yet, or already beaten, gives 0.
+        /// </summary>
+        public static int ToRecord(int score, int best)
+        {
+            if (best <= 0 || score > best) return 0;
+            int left = best - score + 1;
+            return left <= 10 ? left : 0;
+        }
+
         /// <summary>Free space between Pip at height y and the nearer edge of a gap (negative when overlapping).</summary>
         public static double Clearance(double y, double bottom, double top)
         {
