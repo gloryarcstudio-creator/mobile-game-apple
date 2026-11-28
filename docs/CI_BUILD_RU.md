@@ -6,20 +6,14 @@ Workflow `.github/workflows/unity-build.yml` открывает проект в 
 
 ## Что нужно сделать один раз
 
-Unity не запускается без лицензии даже на сервере. Бесплатной лицензии Unity Personal достаточно.
+Unity не запускается без лицензии даже на сервере. Сборка входит в аккаунт Unity по почте и паролю и активирует бесплатную лицензию Personal, файл лицензии не нужен.
 
-1. Установить Unity Hub на любой компьютер, войти в свой аккаунт Unity и активировать лицензию Personal (Hub > Preferences > Licenses > Add). Сам редактор Unity для этого ставить не обязательно.
-2. Найти файл лицензии `Unity_lic.ulf`:
-   - Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
-   - macOS: `/Library/Application Support/Unity/Unity_lic.ulf`
-   - Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
-3. В репозитории открыть **Settings > Secrets and variables > Actions > New repository secret** и добавить три секрета:
-   - `UNITY_LICENSE`: всё содержимое файла `Unity_lic.ulf`
+1. В репозитории открыть **Settings > Secrets and variables > Actions > New repository secret** и добавить два секрета:
    - `UNITY_EMAIL`: почта аккаунта Unity
    - `UNITY_PASSWORD`: пароль аккаунта Unity
-4. Запустить сборку: **Actions > Unity build > Run workflow**, либо она стартует сама при следующем изменении в pull request.
+2. Запустить сборку: **Actions > Unity build > Run workflow**, либо она стартует сама при следующем изменении в pull request.
 
-Секреты видит только GitHub Actions. Их нельзя класть в файлы репозитория и не нужно присылать в чат.
+Секреты видит только GitHub Actions. Их нельзя класть в файлы репозитория и не нужно присылать в чат. Если на аккаунте включена двухфакторная защита, вход с сервера может не пройти.
 
 ## Публичный или приватный репозиторий
 
