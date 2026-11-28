@@ -30,7 +30,9 @@ namespace PipHop
 
         private readonly RectTransform layer;
         private readonly List<Open> stack = new List<Open>();
+        private const float ToastTime = 3.5f;
         private GameObject toast;
+        private CanvasGroup toastGroup;
         private float toastLeft;
 
         public Dialogs(RectTransform layer) { this.layer = layer; }
@@ -59,6 +61,7 @@ namespace PipHop
             float top = Mathf.Max(20, (Height - y) / 2);
             Ui.Place(card, left, top, width, y);
             panel.sizeDelta = new Vector2(width, y);
+            Present(open, card, panel.GetComponent<Image>());
         }
 
         /// <summary>A list of choices (the settings sheet). Picking a row closes the dialog and reports its index.</summary>
@@ -68,7 +71,7 @@ namespace PipHop
             Open open = Begin(null);
             float total = 64 + items.Length * 46 + 66, top = Mathf.Max(16, (Height - total) / 2);
             RectTransform card = Ui.Box("Card", open.Root.transform, left, top, width, total);
-            Ui.Panel(card, 0, 0, width, total, Ui.Paper, 28);
+            Image panel = Ui.Panel(card, 0, 0, width, total, Ui.Paper, 28);
             Ui.Label(card, title, 26, 42, 22, Ui.Ink, true, false);
             float y = 64;
             for (int i = 0; i < items.Length; i++)
@@ -78,6 +81,21 @@ namespace PipHop
                 y += 46;
             }
             Ui.MakeButton(card, closeLabel, 16, y + 6, width - 32, 46, true, () => Close(open, null));
+            Present(open, card, panel);
+        }
+
+        /// <summary>
+        /// Finishes a dialog: the card swallows taps, a tap on the dimmed area outside it cancels the dialog
+        /// exactly like Back, and the whole thing fades in.
+        /// </summary>
+        private void Present(Open open, RectTransform card, Image panel)
+        {
+            panel.raycastTarget = true;
+            Button outside = open.Root.AddComponent<Button>();
+            outside.transition = Selectable.Transition.None;
+            outside.onClick.AddListener(() => Close(open, null));
+            Ui.CenterPivot(card);
+            open.Root.AddComponent<PopIn>().Card = card;
         }
 
         private Open Begin(Action dismissed)
@@ -119,13 +137,17 @@ namespace PipHop
             panel.rectTransform.sizeDelta = new Vector2(width, bottom);
             Ui.Place(root, left, Height - bottom - 120, width, bottom);
             toast = root.gameObject;
-            toastLeft = 3.5f;
+            toastGroup = toast.AddComponent<CanvasGroup>();
+            toastGroup.blocksRaycasts = false;
+            toastGroup.alpha = GameApp.ReducedMotion ? 1 : 0;
+            toastLeft = ToastTime;
         }
 
         public void Tick(float dt)
         {
             if (toast == null) return;
             toastLeft -= dt;
+            if (!GameApp.ReducedMotion) toastGroup.alpha = Mathf.Clamp01(Mathf.Min((ToastTime - toastLeft) / .18f, toastLeft / .3f));
             if (toastLeft <= 0)
             {
                 UnityEngine.Object.Destroy(toast);
