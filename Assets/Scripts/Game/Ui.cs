@@ -101,6 +101,14 @@ namespace PipHop
             rt.sizeDelta = new Vector2(w, h);
         }
 
+        /// <summary>Moves the pivot to the centre without moving the rectangle, so it scales around its middle.</summary>
+        public static void CenterPivot(RectTransform rt)
+        {
+            Vector2 size = rt.sizeDelta, pivot = rt.pivot;
+            rt.anchoredPosition += new Vector2(size.x * (.5f - pivot.x), size.y * (.5f - pivot.y));
+            rt.pivot = new Vector2(.5f, .5f);
+        }
+
         /// <summary>A child centred at (cx, cy) measured from the parent's bottom-left corner, y up (game space).</summary>
         public static RectTransform World(string name, Transform parent)
         {
@@ -247,6 +255,12 @@ namespace PipHop
             {
                 Button button = rt.gameObject.AddComponent<Button>();
                 button.targetGraphic = background;
+                // A soft drop shadow lifts the button off the panel; the press animation needs a centred pivot.
+                Shadow shadow = rt.gameObject.AddComponent<Shadow>();
+                shadow.effectColor = Rgba(0x2E4A33, primary ? .28f : .16f);
+                shadow.effectDistance = new Vector2(0, -2.5f);
+                CenterPivot(rt);
+                rt.gameObject.AddComponent<PressScale>();
                 button.onClick.AddListener(() => action());
                 return button;
             }
