@@ -242,13 +242,13 @@ namespace PipHop
 
         private void MeasureScreen()
         {
-            float scale = Mathf.Min(Screen.width / 390f, Screen.height / MinHeight);
+            float scale = Mathf.Min(ScreenWidth / 390f, ScreenHeight / MinHeight);
             if (scale <= 0) return;
-            float height = Screen.height / scale;
-            bool pillarboxed = Screen.width / scale > 390.5f;
+            float height = ScreenHeight / scale;
+            bool pillarboxed = ScreenWidth / scale > 390.5f;
             if (stageMask.enabled != pillarboxed) stageMask.enabled = pillarboxed;
-            Rect safe = Screen.safeArea;
-            float newTop = Mathf.Max(12, (Screen.height - safe.yMax) / scale + 8), newBottom = Mathf.Max(16, safe.yMin / scale + 8);
+            Rect safe = SafeArea;
+            float newTop = Mathf.Max(12, (ScreenHeight - safe.yMax) / scale + 8), newBottom = Mathf.Max(16, safe.yMin / scale + 8);
             if (Mathf.Abs(height - H) > .01f || Mathf.Abs(newTop - top) > .01f || Mathf.Abs(newBottom - bottom) > .01f)
             {
                 H = height;
