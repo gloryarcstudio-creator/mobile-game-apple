@@ -1,0 +1,67 @@
+name: Unity build
+
+# Compiles the Unity project and builds the QA APK (debug-signed, purchases and ads simulated).
+# Needs two repository secrets: UNITY_EMAIL and UNITY_PASSWORD (see docs/CI_BUILD_RU.md).
+# Without them the job passes without building, so pull requests stay green.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unity-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check for the Unity account secrets
+        id: license
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::UNITY_EMAIL or UNITY_PASSWORD is not set, the Unity build was skipped. See docs/CI_BUILD_RU.md."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.license.outputs.present == 'true'
+
+      - uses: actions/cache@v4
+        if: steps.license.outputs.present == 'true'
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-Android-
+
+      - name: Free disk space for the Android build image
+        if: steps.license.outputs.present == 'true'
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+
+      - name: Build the QA APK
+        if: steps.license.outputs.present == 'true'
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          version=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt)
+          docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD:/project" -w /project \
+            "unityci/editor:ubuntu-${version}-android-3" bash ci/unity-build.sh
+
+      - uses: actions/upload-artifact@v4
+        if: steps.license.outputs.present == 'true'
+        with:
+          name: PipHop-QA-apk
+          path: Builds/Android/*.apk
+          if-no-files-found: error
