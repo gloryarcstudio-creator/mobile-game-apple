@@ -80,8 +80,8 @@ namespace PipHop
             Ui.MakeButton(p, L.T("Цели") + " " + Goals.Completed + "/" + DailyGoals.Count, 120, top, 118, 44, false, OpenGoals);
             LeafBalance(p, Wallet.Balance, 246, top, 76, 44, OpenShop);
             Ui.MakeButton(p, "", 333, top, 44, 44, false, OpenSettings, "icon-gear");
-            Ui.Label(p, "Pip", 145, top + 112, 48, Ui.Coral, true, true);
-            Ui.Label(p, "& Hop", 253, top + 112, 46, Ui.Ink, true, true);
+            Ui.Emboss(Ui.Label(p, "Pip", 126, top + 114, 52, Ui.Coral, true, true), 2.2f);
+            Ui.Emboss(Ui.Label(p, "& Hop", 250, top + 114, 48, Ui.Ink, true, true), 2.2f);
             Ui.Paragraph(p, L.T("Помоги Пипу добраться дальше"), 30, top + 144, 330, 15, Ui.Ink, true);
             Pip(p, 195, H * .52f, 132, Selected(Catalog.Apples), Selected(Catalog.Hats), Selected(Catalog.Trails), Selected(Catalog.Wings), true);
 
@@ -203,7 +203,10 @@ namespace PipHop
             Transform p = uiRoot;
             Scrim();
             float y = Mathf.Max(top + 145, H * .25f);
-            Ui.Panel(p, 26, y - 50, 338, Mathf.Min(H - bottom, y + 363) - (y - 50), Ui.Paper, 28);
+            // The card is as tall as its buttons need: the two video offers are not always there.
+            bool offerContinue = !Engine.Continued && !Engine.Doubled, offerDouble = Engine.Leaves > 0 && !Engine.Doubled;
+            float cardBottom = y + 100 + (offerContinue ? 58 : 0) + (offerDouble ? 58 : 0) + 62 + 43 + 20;
+            Ui.Panel(p, 26, y - 50, 338, Mathf.Min(H - bottom, cardBottom) - (y - 50), Ui.Paper, 28);
             // The header carries the best news of the attempt: a paid daily goal, a new record, or the usual line.
             if (unlockedLook != null) Ui.Fitted(p, L.T("НОВЫЙ ОБЛИК ОТКРЫТ!") + " · " + L.T(unlockedLook), 36, y - 32, 318, 20, 12, Ui.Coral, true);
             else if (goalReward > 0) Ui.Label(p, L.T("ЦЕЛЬ ДНЯ ВЫПОЛНЕНА") + " · +" + (goalReward + milestoneReward), 195, y - 17, 12, Ui.Coral, true, true);
@@ -216,14 +219,14 @@ namespace PipHop
             LeafBalance(p, Engine.Leaves * (Engine.Doubled ? 2 : 1), 268, y + 60, 72, 30, null);
 
             float cursor = y + 100;
-            if (!Engine.Continued && !Engine.Doubled)
+            if (offerContinue)
             {
                 // One continue per attempt, paid for with a rewarded video (free for No Ads owners).
                 Ui.MakeButton(p, L.T(Wallet.NoAds() ? "Продолжить бесплатно" : "Продолжить · видео"), 48, cursor, 294, 48, false,
                     () => Ads.Reward(() => { Engine.ContinueRun(); dirty = true; }));
                 cursor += 58;
             }
-            if (Engine.Leaves > 0 && !Engine.Doubled)
+            if (offerDouble)
             {
                 Ui.MakeButton(p, L.T(Wallet.NoAds() ? "Забрать ×2 листиков" : "Листики ×2 · видео"), 48, cursor, 294, 48, false,
                     () => Ads.Reward(() => { Wallet.Earn(Engine.DoubleRun()); dirty = true; }));
