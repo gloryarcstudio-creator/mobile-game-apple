@@ -92,11 +92,21 @@ namespace PipHop
                 Ui.MakeButton(p, L.T(ShopTabs[i]), 16 + i * 123, top + 55, 115, 41, i == shopTab, () => ShowShopTab(tab));
             }
             if (shopTab == 0)
+            {
+                // One white track with five equal segments; only the chosen one is filled.
+                const float trackLeft = 12, trackWidth = 366, segment = trackWidth / 5;
+                Ui.Panel(p, trackLeft, top + 106, trackWidth, 40, Color.white, 20);
                 for (int i = 0; i < 5; i++)
                 {
                     int index = i;
-                    Ui.MakeButton(p, L.T(Catalog.Categories[i]), 8 + i * 76, top + 108, 72, 38, i == category, () => { category = index; ResetShopScroll(); dirty = true; });
+                    Button pill = Ui.MakeButton(p, L.T(Catalog.Categories[i]), trackLeft + i * segment + 2, top + 108, segment - 4, 36, i == category, () => { category = index; ResetShopScroll(); dirty = true; }, null, 14, 18, true);
+                    if (i != category)
+                    {
+                        Shadow shadow = pill.GetComponent<Shadow>();
+                        if (shadow != null) shadow.enabled = false;
+                    }
                 }
+            }
         }
 
         // ---------- tab 0: wardrobe ----------
@@ -143,6 +153,9 @@ namespace PipHop
             else
             {
                 Ui.Panel(c, left + 10, cardTop + 10, previewWidth, previewHeight, Ui.Rgb(category == Catalog.Apples ? 0xFFEED8 : category == Catalog.Hats ? 0xE7F2DA : 0xE9EAF8), 18);
+                // Trails and wings are wider than the picture area; keep them inside it.
+                RectTransform clip = Ui.Box("Clip", c, left + 10, cardTop + 10, previewWidth, previewHeight);
+                clip.gameObject.AddComponent<RectMask2D>();
                 // Show the candidate item on top of what Pip is wearing now.
                 string apple = Selected(Catalog.Apples), hat = Selected(Catalog.Hats), trail = Selected(Catalog.Trails), wings = Selected(Catalog.Wings);
                 string candidate = item == null ? null : item.Id;
@@ -150,7 +163,7 @@ namespace PipHop
                 else if (category == Catalog.Hats) hat = candidate;
                 else if (category == Catalog.Trails) trail = candidate;
                 else wings = candidate;
-                Pip(c, left + width / 2, cardTop + 70, 69, apple, hat, trail, wings, true);
+                Pip(clip, previewWidth / 2 + (category == Catalog.Trails ? 16 : 0), 60, 69, apple, hat, trail, wings, true);
             }
 
             string title = item == null
