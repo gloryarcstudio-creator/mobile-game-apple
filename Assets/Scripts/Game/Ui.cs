@@ -12,17 +12,47 @@ namespace PipHop
     {
         public static readonly Color Ink = Rgb(0x2E4A33), Paper = Rgb(0xFFFAED), Coral = Rgb(0xDD413D);
 
-        public static Font Font;
+        /// <summary>Body text font and the heavier face used for titles, numbers and buttons.</summary>
+        public static Font Font, HeavyFont;
+        /// <summary>True when the heavy face is a separate font file rather than a synthesized bold.</summary>
+        private static bool heavyIsFace;
         /// <summary>Line height of the font divided by its size, used to reproduce the original 1.35 line spacing.</summary>
         public static float LineRatio = 1.15f;
 
         private static Sprite round, ring;
         private static ArtStore art;
 
-        public static void Init(ArtStore store)
+        /// <summary>
+        /// A 9-slice plate from tools/art/render.js: a 64px-cornered body with a baked shadow and a bottom lip.
+        /// The picture is larger than the body, so the image rectangle is inflated around the logical one.
+        /// </summary>
+        private sealed class Skin
+        {
+            public Sprite Sprite;
+            public float Lip;
+        }
+
+        private const float SkinSide = 24, SkinTop = 20, SkinBelow = 30;
+        private static Skin coral, cream, green, paper, card;
+
+        /// <param name="bundledFont">False keeps the system font (languages the bundled font has no glyphs for).</param>
+        public static void Init(ArtStore store, bool bundledFont = true)
         {
             art = store;
-            Font = LoadFont();
+            Font = HeavyFont = null;
+            heavyIsFace = false;
+            if (bundledFont)
+            {
+                Font = Resources.Load<Font>("Fonts/Nunito-Bold");
+                HeavyFont = Resources.Load<Font>("Fonts/Nunito-Black");
+                heavyIsFace = Font != null && HeavyFont != null;
+            }
+            if (!heavyIsFace) Font = HeavyFont = LoadFont();
+            coral = LoadSkin("ui-btn-coral", 14);
+            cream = LoadSkin("ui-btn-cream", 12);
+            green = LoadSkin("ui-btn-green", 12);
+            paper = LoadSkin("ui-panel", 10);
+            card = LoadSkin("ui-card", 8);
             if (Font != null && Font.fontSize > 0 && Font.lineHeight > 0) LineRatio = Mathf.Clamp((float)Font.lineHeight / Font.fontSize, 1f, 1.5f);
             round = Slice(store.Get("ui-round"));
             ring = Slice(store.Get("ui-ring"));
@@ -50,6 +80,38 @@ namespace PipHop
         {
             if (texture == null) return null;
             return Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect, new Vector4(64, 64, 64, 64));
+        }
+
+        private static Skin LoadSkin(string name, float lip)
+        {
+            Texture2D texture = art.Get(name);
+            if (texture == null) return null;
+            Skin skin = new Skin();
+            skin.Lip = lip;
+            // Borders are left, bottom, right, top.
+            skin.Sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect,
+                new Vector4(SkinSide + 64, 64 + lip + SkinBelow, SkinSide + 64, SkinTop + 64));
+            return skin;
+        }
+
+        /// <summary>Lays a plate image out so that its body covers the logical rectangle (x, y, w, h).</summary>
+        private static void PlaceSkin(Image image, Skin skin, float x, float y, float w, float h, float radius)
+        {
+            radius = Mathf.Clamp(radius, 1, Mathf.Min(w, h) / 2);
+            float k = radius / 64f;
+            Place(image.rectTransform, x - SkinSide * k, y - SkinTop * k, w + 2 * SkinSide * k, h + (SkinTop + skin.Lip + SkinBelow) * k);
+            image.sprite = skin.Sprite;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 64f / radius;
+            image.color = Color.white;
+        }
+
+        private static Skin PanelSkin(Color color, float radius)
+        {
+            if (radius <= 0) return null;
+            if (color == Paper) return paper;
+            if (color == Color.white) return card;
+            return null;
         }
 
         public static Color Rgb(int rgb)
@@ -120,13 +182,31 @@ namespace PipHop
 
         // ---------- graphics ----------
 
+        /// <summary>
+        /// A rounded panel. Paper and white panels get the plate look (soft shadow, lighter rim, bottom lip);
+        /// any other colour is a flat tinted shape. Resize one afterwards with <see cref="ResizePanel"/>.
+        /// </summary>
         public static Image Panel(Transform parent, float x, float y, float w, float h, Color color, float radius)
         {
             Image image = Box("Panel", parent, x, y, w, h).gameObject.AddComponent<Image>();
+            image.raycastTarget = false;
+            Skin skin = PanelSkin(color, radius);
+            if (skin != null)
+            {
+                PlaceSkin(image, skin, x, y, w, h, radius);
+                return image;
+            }
             Round(image, radius, round);
             image.color = color;
-            image.raycastTarget = false;
             return image;
+        }
+
+        /// <summary>Moves and resizes a panel made by <see cref="Panel"/> with the same colour and radius.</summary>
+        public static void ResizePanel(Image panel, float x, float y, float w, float h, Color color, float radius)
+        {
+            Skin skin = PanelSkin(color, radius);
+            if (skin != null) PlaceSkin(panel, skin, x, y, w, h, radius);
+            else Place(panel.rectTransform, x, y, w, h);
         }
 
         /// <summary>A 2-unit outline with rounded corners (selected shop card).</summary>
@@ -168,9 +248,9 @@ namespace PipHop
         private static Text NewText(RectTransform rt, string value, float size, Color color, bool heavy, TextAnchor anchor)
         {
             Text text = rt.gameObject.AddComponent<Text>();
-            text.font = Font;
+            text.font = heavy ? HeavyFont : Font;
             text.fontSize = Mathf.Max(1, Mathf.RoundToInt(size));
-            text.fontStyle = heavy ? FontStyle.Bold : FontStyle.Normal;
+            text.fontStyle = heavy && !heavyIsFace ? FontStyle.Bold : FontStyle.Normal;
             text.color = color;
             text.alignment = anchor;
             text.supportRichText = false;
@@ -224,16 +304,26 @@ namespace PipHop
         /// A pill button. A leading icon (white texture, tinted like the text) may precede the label; a trailing
         /// check mark in the label text is drawn as an icon because many system fonts lack that glyph.
         /// </summary>
-        public static Button MakeButton(Transform parent, string label, float x, float y, float w, float h, bool primary, Action action, string icon = null, float size = 17, float radius = -1, bool white = false)
+        public static Button MakeButton(Transform parent, string label, float x, float y, float w, float h, bool primary, Action action, string icon = null, float size = 17, float radius = -1, bool white = false, bool bare = false)
         {
             RectTransform rt = Box("Button", parent, x, y, w, h);
-            Image background = rt.gameObject.AddComponent<Image>();
-            Round(background, radius >= 0 ? radius : Mathf.Min(22, h / 2), round);
-            background.color = primary ? Coral : white ? Color.white : Paper;
-            Color ink = primary ? Color.white : Ink;
             label = label ?? "";
             bool check = label.EndsWith("✓", StringComparison.Ordinal);
             if (check) label = label.Substring(0, label.Length - 1).TrimEnd();
+            if (radius < 0) radius = Mathf.Min(22, h / 2);
+
+            // Coral for the main action, green for "already chosen", cream for everything else. A bare button
+            // has no plate of its own (a segment of a track) and only catches taps.
+            Skin skin = primary ? coral : check ? green : cream;
+            Image background = Box("Plate", rt, 0, 0, w, h).gameObject.AddComponent<Image>();
+            if (bare) background.color = Color.clear;
+            else if (skin != null) PlaceSkin(background, skin, 0, 0, w, h, radius);
+            else
+            {
+                Round(background, radius, round);
+                background.color = primary ? Coral : white ? Color.white : Paper;
+            }
+            Color ink = primary ? Color.white : Ink;
 
             float iconSize = Mathf.Min(h * .5f, size * 1.15f), gap = label.Length > 0 ? size * .35f : 0;
             float lead = icon != null ? iconSize + gap : 0, trail = check ? iconSize * .8f + size * .25f : 0;
@@ -245,6 +335,13 @@ namespace PipHop
                 Fit(text, size, w - 16 - lead - trail);
                 textWidth = Mathf.Min(text.preferredWidth, w - 16 - lead - trail);
                 text.rectTransform.anchoredPosition = new Vector2((lead - trail) / 2, 0);
+                if (primary && !bare)
+                {
+                    // A thin dark edge under white text keeps it crisp on the gradient.
+                    Shadow edge = text.gameObject.AddComponent<Shadow>();
+                    edge.effectColor = Rgba(0x8C1E22, .5f);
+                    edge.effectDistance = new Vector2(0, -1.2f);
+                }
             }
             float start = (w - (lead + textWidth + trail)) / 2;
             if (icon != null) Picture(rt, art.Get(icon), start + iconSize / 2, h / 2, iconSize, iconSize, icon == "GoldenLeaf" ? Color.white : ink);
@@ -255,16 +352,23 @@ namespace PipHop
             {
                 Button button = rt.gameObject.AddComponent<Button>();
                 button.targetGraphic = background;
-                // A soft drop shadow lifts the button off the panel; the press animation needs a centred pivot.
-                Shadow shadow = rt.gameObject.AddComponent<Shadow>();
-                shadow.effectColor = Rgba(0x2E4A33, primary ? .28f : .16f);
-                shadow.effectDistance = new Vector2(0, -2.5f);
+                button.onClick.AddListener(() => action());
                 CenterPivot(rt);
                 rt.gameObject.AddComponent<PressScale>();
-                button.onClick.AddListener(() => action());
                 return button;
             }
             return null;
+        }
+
+        /// <summary>A white rim and a soft drop shadow around large display text (the logo, the score).</summary>
+        public static void Emboss(Text text, float rim)
+        {
+            Outline outline = text.gameObject.AddComponent<Outline>();
+            outline.effectColor = Color.white;
+            outline.effectDistance = new Vector2(rim, rim);
+            Shadow shadow = text.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = Rgba(0x2E4A33, .3f);
+            shadow.effectDistance = new Vector2(0, -rim * 1.6f);
         }
     }
 }

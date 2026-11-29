@@ -80,8 +80,8 @@ namespace PipHop
             Ui.MakeButton(p, L.T("Цели") + " " + Goals.Completed + "/" + DailyGoals.Count, 120, top, 118, 44, false, OpenGoals);
             LeafBalance(p, Wallet.Balance, 246, top, 76, 44, OpenShop);
             Ui.MakeButton(p, "", 333, top, 44, 44, false, OpenSettings, "icon-gear");
-            Ui.Label(p, "Pip", 145, top + 112, 48, Ui.Coral, true, true);
-            Ui.Label(p, "& Hop", 253, top + 112, 46, Ui.Ink, true, true);
+            Ui.Emboss(Ui.Label(p, "Pip", 138, top + 114, 52, Ui.Coral, true, true), 2.2f);
+            Ui.Emboss(Ui.Label(p, "& Hop", 256, top + 114, 48, Ui.Ink, true, true), 2.2f);
             Ui.Paragraph(p, L.T("Помоги Пипу добраться дальше"), 30, top + 144, 330, 15, Ui.Ink, true);
             Pip(p, 195, H * .52f, 132, Selected(Catalog.Apples), Selected(Catalog.Hats), Selected(Catalog.Trails), Selected(Catalog.Wings), true);
 

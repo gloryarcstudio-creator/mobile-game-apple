@@ -100,7 +100,8 @@ namespace PipHop
             TextAsset translations = Resources.Load<TextAsset>("Data/translations");
             L = new L10n(translations != null ? translations.text : null, LanguageCode(Application.systemLanguage));
             Art = new ArtStore(this, Invalidate);
-            Ui.Init(Art);
+            // The bundled font covers Latin and Cyrillic; Chinese stays on the system font.
+            Ui.Init(Art, L.Language != "zh-Hans");
             BuildCanvas();
             Engine.Events = this;
 

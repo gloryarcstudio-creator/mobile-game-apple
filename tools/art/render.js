@@ -215,6 +215,26 @@ function page_main(glyphData) {
   // Rounded shapes for 9-slicing: a 64px-radius disc and a ring, each with a 2px stretchable centre.
   { const c = make(130, 130, 1); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(0, 0, 130, 130, 64); c.fill(); save('ui-round', c); }
   { const c = make(130, 130, 1); c.strokeStyle = '#fff'; c.lineWidth = 5.4; c.beginPath(); c.roundRect(2.7, 2.7, 124.6, 124.6, 61.3); c.stroke(); save('ui-ring', c); }
+
+  // ---------- UI skin (cycle 14): 9-slice plates with a baked soft shadow, a darker bottom lip and a top gloss ----------
+  // Geometry shared with Ui.cs: the 130x130 body (64px corners) sits at (24, 20); the lip hangs `lip` px below it and
+  // 30px more are left for the shadow. Borders are therefore left/right 88, top 84, bottom 64 + lip + 30.
+  function plate(name, o) {
+    const W = 178, H = 20 + 130 + o.lip + 30, c = make(W, H, 1);
+    const shape = dy => { c.beginPath(); c.roundRect(24, 20 + dy, 130, 130, 64); };
+    c.save(); c.shadowColor = o.shadow; c.shadowBlur = 14; c.shadowOffsetY = 7; c.fillStyle = o.lipColor; shape(o.lip); c.fill(); c.restore();
+    c.fillStyle = o.lipColor; shape(o.lip); c.fill();
+    const g = c.createLinearGradient(0, 20, 0, 150); g.addColorStop(0, o.top); g.addColorStop(1, o.bottom);
+    c.fillStyle = g; shape(0); c.fill();
+    if (o.stroke) { c.strokeStyle = o.stroke; c.lineWidth = o.strokeWidth || 3; c.beginPath(); const h = (o.strokeWidth || 3) / 2; c.roundRect(24 + h, 20 + h, 130 - 2 * h, 130 - 2 * h, 64 - h); c.stroke(); }
+    if (o.gloss) { c.save(); shape(0); c.clip(); const k = c.createLinearGradient(0, 22, 0, 84); k.addColorStop(0, 'rgba(255,255,255,' + o.gloss + ')'); k.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = k; c.beginPath(); c.roundRect(30, 24, 118, 62, 58); c.fill(); c.restore(); }
+    save(name, c);
+  }
+  plate('ui-btn-coral', { lip: 14, lipColor: '#A8272C', top: '#FF7A68', bottom: '#E03A38', gloss: .34, shadow: 'rgba(120,30,30,.38)' });
+  plate('ui-btn-cream', { lip: 12, lipColor: '#D6BB84', top: '#FFFFFF', bottom: '#FFF0CE', stroke: '#F0DFB6', gloss: 0, shadow: 'rgba(70,60,30,.26)' });
+  plate('ui-btn-green', { lip: 12, lipColor: '#9CC07A', top: '#F3FBE8', bottom: '#D8EEC0', stroke: '#BFDBA2', gloss: 0, shadow: 'rgba(50,80,40,.22)' });
+  plate('ui-panel', { lip: 10, lipColor: '#DEC896', top: '#FFFDF5', bottom: '#FFF5DC', stroke: '#FFFFFF', strokeWidth: 5, gloss: 0, shadow: 'rgba(40,50,30,.34)' });
+  plate('ui-card', { lip: 8, lipColor: '#E4D6B4', top: '#FFFFFF', bottom: '#FFFFFF', stroke: '#F3E9CF', gloss: 0, shadow: 'rgba(60,60,40,.20)' });
   return out;
 }
 

@@ -99,12 +99,7 @@ namespace PipHop
                 for (int i = 0; i < 5; i++)
                 {
                     int index = i;
-                    Button pill = Ui.MakeButton(p, L.T(Catalog.Categories[i]), trackLeft + i * segment + 2, top + 108, segment - 4, 36, i == category, () => { category = index; ResetShopScroll(); dirty = true; }, null, 14, 18, true);
-                    if (i != category)
-                    {
-                        Shadow shadow = pill.GetComponent<Shadow>();
-                        if (shadow != null) shadow.enabled = false;
-                    }
+                    Ui.MakeButton(p, L.T(Catalog.Categories[i]), trackLeft + i * segment + 3, top + 109, segment - 6, 32, i == category, () => { category = index; ResetShopScroll(); dirty = true; }, null, 13, 16, false, i != category);
                 }
             }
         }

@@ -72,3 +72,14 @@ jobs:
           name: PipHop-screenshots
           path: Screenshots/*.png
           if-no-files-found: warn
+
+      # Small JPEG copies in the log, so the screens can be reviewed from the run log alone.
+      - name: Print screenshot previews into the log
+        if: steps.license.outputs.present == 'true' && hashFiles('Screenshots/*.png') != ''
+        run: |
+          command -v convert >/dev/null || { sudo apt-get update -q >/dev/null && sudo apt-get install -y -q imagemagick >/dev/null; }
+          for f in Screenshots/*.png; do
+            name=$(basename "$f" .png)
+            convert "$f" -resize 390x -quality 62 jpg:- | base64 -w0 | fold -w 3000 | sed "s/^/PIPHOP-SHOT $name /"
+            echo
+          done

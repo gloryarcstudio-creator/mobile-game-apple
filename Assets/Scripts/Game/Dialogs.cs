@@ -47,7 +47,7 @@ namespace PipHop
             const float width = 330, left = 30, inner = width - 48;
             Open open = Begin(dismissed);
             RectTransform card = Ui.Box("Card", open.Root.transform, left, 0, width, 100);
-            RectTransform panel = Ui.Panel(card, 0, 0, width, 100, Ui.Paper, 28).rectTransform;
+            Image panel = Ui.Panel(card, 0, 0, width, 100, Ui.Paper, 28);
             float y = 24;
             if (!string.IsNullOrEmpty(title)) y = Ui.Paragraph(card, title, 24, y + 20, inner, 19, Ui.Ink, false, true) + 2;
             if (!string.IsNullOrEmpty(message)) y = Ui.Paragraph(card, message, 24, y + 15, inner, 15, Ui.Ink, false) + 4;
@@ -60,8 +60,8 @@ namespace PipHop
             y += 12;
             float top = Mathf.Max(20, (Height - y) / 2);
             Ui.Place(card, left, top, width, y);
-            panel.sizeDelta = new Vector2(width, y);
-            Present(open, card, panel.GetComponent<Image>());
+            Ui.ResizePanel(panel, 0, 0, width, y, Ui.Paper, 28);
+            Present(open, card, panel);
         }
 
         /// <summary>A list of choices (the settings sheet). Picking a row closes the dialog and reports its index.</summary>
