@@ -36,7 +36,8 @@ namespace PipHop
                     if (resumeArmed) { BuildHud(true); BuildResumeHint(); }
                     else { BuildHud(false); BuildPaused(); }
                     break;
-                case Phase.Over: BuildHud(false); BuildResults(); break;
+                // The results card repeats the score and leaves, so the HUD is not drawn behind it.
+                case Phase.Over: BuildResults(); break;
             }
         }
 
@@ -211,8 +212,8 @@ namespace PipHop
             else Ui.Label(p, L.T("ЕЩЁ ОДИН ПРЫЖОК?"), 195, y - 17, 12, Ui.Ink, true, true);
             Ui.Label(p, Engine.Score.ToString(), 195, y + 48, 58, Ui.Ink, true, true);
             Ui.Label(p, L.Format("best_format", Wallet.Best), 50, y + 81, 14, Ui.Ink, true, false);
-            Ui.Picture(p, "GoldenLeaf", 267, y + 75, 19, 20);
-            Ui.Label(p, (Engine.Leaves * (Engine.Doubled ? 2 : 1)).ToString(), 285, y + 81, 16, Ui.Ink, true, false);
+            // Leaves of the run sit in a pill on the right, mirroring the record on the left.
+            LeafBalance(p, Engine.Leaves * (Engine.Doubled ? 2 : 1), 268, y + 60, 72, 30, null);
 
             float cursor = y + 100;
             if (!Engine.Continued && !Engine.Doubled)
