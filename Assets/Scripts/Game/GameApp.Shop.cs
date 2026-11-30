@@ -85,7 +85,7 @@ namespace PipHop
             header.raycastTarget = true;
             Ui.Label(p, L.T("Лавка"), 18, top + 31, 27, Ui.Ink, true, false);
             LeafBalance(p, Wallet.Balance, 241, top, 84, 43, () => ShowShopTab(1));
-            Ui.MakeButton(p, "", 335, top, 43, 43, false, OpenMenu, "icon-close");
+            Ui.MakeButton(p, "", 335, top, 43, 43, false, OpenMenu, "icon-close", 17, 15, false, false, "red");
             for (int i = 0; i < 3; i++)
             {
                 int tab = i;
@@ -99,7 +99,7 @@ namespace PipHop
                 for (int i = 0; i < 5; i++)
                 {
                     int index = i;
-                    Ui.MakeButton(p, L.T(Catalog.Categories[i]), trackLeft + i * segment + 3, top + 109, segment - 6, 32, i == category, () => { category = index; ResetShopScroll(); dirty = true; }, null, 13, 16, false, i != category);
+                    Ui.MakeButton(p, L.T(Catalog.Categories[i]), trackLeft + i * segment + 3, top + 109, segment - 6, 32, i == category, () => { category = index; ResetShopScroll(); dirty = true; }, null, 13, 16, false, i != category, "blue");
                 }
             }
         }
@@ -115,7 +115,7 @@ namespace PipHop
             for (int i = 0; i < items.Count; i++)
                 CosmeticCard(c, items[i], 16 + (i % 2) * 185, y + (i / 2) * 216);
             y += ((items.Count + 1) / 2) * 216;
-            ShopButton(c, L.T("Пополнить листья"), 16, y, 358, 50, true, () => ShowShopTab(1));
+            Ui.MakeButton(c, L.T("Пополнить листья"), 16, y, 358, 50, false, () => ShowShopTab(1), "GoldenLeaf", 16, 18, false, false, "yellow");
             return y + 67;
         }
 
@@ -126,7 +126,7 @@ namespace PipHop
             bool owned = item == null || Wallet.Owns(item);
             bool selected = item == null ? Wallet.Selected(slot) == null : item.Id == Wallet.Selected(item.Category);
             Ui.Panel(c, left, cardTop, width, height, Color.white, 24);
-            if (selected) Ui.Ring(c, left, cardTop, width, height, Ui.Ink, 24);
+            if (selected) Ui.Ring(c, left - 2, cardTop - 2, width + 4, height + 4, Ui.Rgb(0x43BB20), 26);
 
             float previewWidth = width - 20, previewHeight = 115;
             if (category == Catalog.Weather)
@@ -176,7 +176,7 @@ namespace PipHop
                 string need = L.T(TrackNames[item.RewardTrack]) + ": " + Achievements.StepTarget(item.RewardTrack, item.RewardSteps);
                 ShopButton(c, need, bx, by, bw, bh, false, OpenAchievements);
             }
-            else if (item.Product != null) ShopButton(c, L.T("Посмотреть набор"), bx, by, bw, bh, true, () => ShowShopTab(2));
+            else if (item.Product != null) Ui.MakeButton(c, L.T("Посмотреть набор"), bx, by, bw, bh, false, () => ShowShopTab(2), null, 15, 18, false, false, "blue");
             else ShopButton(c, item.Price.ToString(), bx, by, bw, bh, true, () => BuyCosmetic(item), "GoldenLeaf");
         }
 
