@@ -1,0 +1,91 @@
+name: Release Android
+
+# Builds the signed bundle (.aab) for Google Play. It runs when a branch named release/... is pushed, or by
+# hand from the Actions tab once this file is on the default branch. Nothing is uploaded to Google Play:
+# the bundle is an artifact of the run. Secrets it needs (see docs/RELEASE_BUILD_RU.md):
+#   UNITY_EMAIL, UNITY_PASSWORD                        the Unity account
+#   ANDROID_KEYSTORE_BASE64                            the upload keystore file, base64
+#   ANDROID_KEYSTORE_PASS, ANDROID_KEY_ALIAS, ANDROID_KEY_PASS
+
+on:
+  push:
+    branches: ['release/**']
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: Android version code (must be higher than every upload before it)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check the secrets
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: |
+          missing=""
+          for name in UNITY_EMAIL UNITY_PASSWORD ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASS ANDROID_KEY_ALIAS ANDROID_KEY_PASS; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Repository secrets are missing:$missing. See docs/RELEASE_BUILD_RU.md."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt', 'Assets/csc.rsp') }}
+          restore-keys: Library-Android-
+
+      - name: Free disk space for the Android build image
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+
+      - name: Build the signed bundle
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PIPHOP_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          PIPHOP_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          PIPHOP_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+          PIPHOP_VERSION_CODE: ${{ inputs.version_code }}
+          PIPHOP_SCREENSHOTS: '0'
+        run: |
+          # The keystore lives outside the checkout and is removed right after the build.
+          keys="$RUNNER_TEMP/keys"
+          mkdir -p "$keys"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$keys/upload.keystore"
+          version=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt)
+          status=0
+          docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -e PIPHOP_KEYSTORE=/keys/upload.keystore \
+            -e PIPHOP_KEYSTORE_PASS -e PIPHOP_KEY_ALIAS -e PIPHOP_KEY_PASS -e PIPHOP_VERSION_CODE -e PIPHOP_SCREENSHOTS \
+            -v "$keys:/keys:ro" -v "$PWD:/project" -w /project \
+            "unityci/editor:ubuntu-${version}-android-3" bash ci/unity-build.sh AndroidReleaseBundle || status=$?
+          rm -rf "$keys"
+          exit $status
+
+      - name: Check what the bundle contains
+        run: bash ci/inspect-android.sh Builds/Android/*.aab --require-sdks
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PipHop-release-aab
+          path: Builds/Android/*.aab
+          if-no-files-found: error

@@ -16,12 +16,22 @@ namespace PipHop.EditorTools
     /// </summary>
     public static class PipHopBuild
     {
-        public const string AdMobDefine = "PIPHOP_ADMOB", IapDefine = "PIPHOP_UNITY_IAP";
+        /// <summary>QA builds are compiled with this symbol: purchases and ads are simulated whatever the config says.</summary>
+        public const string QaDefine = "PIPHOP_QA";
         // Signing data comes from the environment (or from Player > Publishing Settings); it is never stored in the repository.
         private const string KeystoreVar = "PIPHOP_KEYSTORE", KeystorePassVar = "PIPHOP_KEYSTORE_PASS", KeyAliasVar = "PIPHOP_KEY_ALIAS", KeyPassVar = "PIPHOP_KEY_PASS", TeamVar = "PIPHOP_APPLE_TEAM_ID";
+        // Optional overrides for a store upload: every upload needs a higher build number than the previous one.
+        private const string VersionCodeVar = "PIPHOP_VERSION_CODE", VersionVar = "PIPHOP_VERSION";
 
         [MenuItem("PipHop/Build/Android QA APK (simulated store and ads)")]
         public static void AndroidQaApk() { Build(BuildTarget.Android, false, false); }
+
+        /// <summary>
+        /// The store configuration (real billing, AdMob with the consent window) as a debug-signed APK for a
+        /// phone. Unlike the release bundle it builds without the upload key and without live ad ids.
+        /// </summary>
+        [MenuItem("PipHop/Build/Android Candidate APK (real SDKs, debug-signed)")]
+        public static void AndroidCandidateApk() { Build(BuildTarget.Android, false, false, true); }
 
         [MenuItem("PipHop/Build/Android Release Bundle (.aab for Google Play)")]
         public static void AndroidReleaseBundle() { Build(BuildTarget.Android, true, true); }
@@ -52,13 +62,13 @@ namespace PipHop.EditorTools
             AssetDatabase.Refresh();
             AppConfig config = AppConfig.Load();
             bool ios = target == BuildTarget.iOS;
-            NamedBuildTarget named = ios ? NamedBuildTarget.iOS : NamedBuildTarget.Android;
             if (config.QaMode) missing.Add("\"qaMode\": false in Assets/Resources/Config/piphop-config.json (QA mode simulates purchases and ads)");
             if (!config.HasPrivacyUrl) missing.Add("\"privacyUrl\": an https:// address of the published privacy policy");
-            if (!HasDefine(named, IapDefine)) missing.Add("Unity IAP: install com.unity.purchasing, then PipHop > Release > Enable Unity IAP");
-            if (!HasDefine(named, AdMobDefine)) missing.Add("AdMob: import the Google Mobile Ads Unity plugin, then PipHop > Release > Enable AdMob (or accept a build without ads)");
+            if (!TypeExists("UnityEngine.Purchasing.StoreController")) missing.Add("Unity IAP 5: package com.unity.purchasing (Packages/manifest.json)");
+            if (!TypeExists("GoogleMobileAds.Api.MobileAds")) missing.Add("AdMob: package com.google.ads.mobile (Packages/manifest.json)");
             else
             {
+                if (!PipHopAdMobSetup.IsAppId(ios ? config.AppIdIos : config.AppIdAndroid)) missing.Add("\"admob." + (ios ? "iosAppId" : "androidAppId") + "\": the AdMob app id (ca-app-pub-…~…)");
                 if (config.TestAds) missing.Add("\"testAds\": false (the build would show Google's test ads)");
                 string rewarded = ios ? config.RewardedIos : config.RewardedAndroid, interstitial = ios ? config.InterstitialIos : config.InterstitialAndroid;
                 if (string.IsNullOrEmpty(rewarded) || rewarded.Contains("3940256099942544")) missing.Add("live AdMob rewarded unit id for " + (ios ? "iOS" : "Android"));
@@ -86,7 +96,7 @@ namespace PipHop.EditorTools
 
         private static string Env(string name) { return Environment.GetEnvironmentVariable(name) ?? ""; }
 
-        private static void Build(BuildTarget target, bool release, bool appBundle)
+        private static void Build(BuildTarget target, bool release, bool appBundle, bool candidate = false)
         {
             try
             {
@@ -98,11 +108,18 @@ namespace PipHop.EditorTools
                 }
                 string folder = Path.Combine("Builds", target == BuildTarget.iOS ? "iOS" : "Android");
                 Directory.CreateDirectory(folder);
-                string name = "PipHop-" + PipHopSetup.Version + (release ? "" : "-qa");
+                if (!string.IsNullOrEmpty(Env(VersionVar))) PlayerSettings.bundleVersion = Env(VersionVar);
+                int code;
+                if (int.TryParse(Env(VersionCodeVar), out code) && code > 0)
+                {
+                    PlayerSettings.Android.bundleVersionCode = code;
+                    PlayerSettings.iOS.buildNumber = code.ToString();
+                }
+                string name = "PipHop-" + PlayerSettings.bundleVersion + (release ? "" : candidate ? "-candidate" : "-qa");
                 string location;
                 if (target == BuildTarget.iOS)
                 {
-                    location = Path.Combine(folder, release ? "Xcode" : "Xcode-QA");
+                    location = Path.Combine(folder, release ? "Xcode" : candidate ? "Xcode-Candidate" : "Xcode-QA");
                     if (!string.IsNullOrEmpty(Env(TeamVar))) PlayerSettings.iOS.appleDeveloperTeamID = Env(TeamVar);
                 }
                 else
@@ -126,9 +143,11 @@ namespace PipHop.EditorTools
                 options.target = target;
                 options.targetGroup = target == BuildTarget.iOS ? BuildTargetGroup.iOS : BuildTargetGroup.Android;
                 options.options = BuildOptions.None;
+                if (!release && !candidate) options.extraScriptingDefines = new[] { QaDefine };
                 BuildReport report = BuildPipeline.BuildPlayer(options);
                 if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Build finished with result " + report.summary.result + " (" + report.summary.totalErrors + " errors).");
-                Debug.Log("PipHop: built " + location + " (" + (report.summary.totalSize / (1024 * 1024)) + " MB).");
+                Debug.Log("PipHop: built " + location + " (" + (report.summary.totalSize / (1024 * 1024)) + " MB), version " + PlayerSettings.bundleVersion
+                    + ", Android code " + PlayerSettings.Android.bundleVersionCode + ", target API " + (int)PlayerSettings.Android.targetSdkVersion + ".");
                 if (!Application.isBatchMode) EditorUtility.RevealInFinder(location);
             }
             catch (Exception e)
@@ -139,61 +158,11 @@ namespace PipHop.EditorTools
             }
         }
 
-        // ---------- optional SDKs ----------
-
-        [MenuItem("PipHop/Release/Enable Unity IAP")]
-        public static void EnableIap()
-        {
-            if (!TypeExists("UnityEngine.Purchasing.UnityPurchasing")) { Explain("Install the In-App Purchasing package first (Window > Package Manager > Unity Registry > In-App Purchasing)."); return; }
-            SetDefine(IapDefine, true);
-        }
-
-        [MenuItem("PipHop/Release/Enable AdMob")]
-        public static void EnableAdMob()
-        {
-            if (!TypeExists("GoogleMobileAds.Api.MobileAds")) { Explain("Import the Google Mobile Ads Unity plugin first (github.com/googleads/googleads-mobile-unity/releases) and enter the AdMob app ids in Assets > Google Mobile Ads > Settings."); return; }
-            SetDefine(AdMobDefine, true);
-        }
-
-        [MenuItem("PipHop/Release/Disable Unity IAP and AdMob")]
-        public static void DisableSdks()
-        {
-            SetDefine(IapDefine, false);
-            SetDefine(AdMobDefine, false);
-        }
-
-        private static void Explain(string message)
-        {
-            Debug.LogWarning("PipHop: " + message);
-            if (!Application.isBatchMode) EditorUtility.DisplayDialog("Pip & Hop", message, "OK");
-        }
-
         private static bool TypeExists(string fullName)
         {
             foreach (System.Reflection.Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
                 if (assembly.GetType(fullName, false) != null) return true;
             return false;
-        }
-
-        private static bool HasDefine(NamedBuildTarget target, string define)
-        {
-            string[] defines;
-            PlayerSettings.GetScriptingDefineSymbols(target, out defines);
-            return Array.IndexOf(defines, define) >= 0;
-        }
-
-        private static void SetDefine(string define, bool enabled)
-        {
-            foreach (NamedBuildTarget target in new[] { NamedBuildTarget.Android, NamedBuildTarget.iOS })
-            {
-                string[] current;
-                PlayerSettings.GetScriptingDefineSymbols(target, out current);
-                List<string> defines = new List<string>(current);
-                defines.Remove(define);
-                if (enabled) defines.Add(define);
-                PlayerSettings.SetScriptingDefineSymbols(target, defines.ToArray());
-            }
-            Debug.Log("PipHop: " + define + (enabled ? " enabled" : " disabled") + " for Android and iOS.");
         }
     }
 }

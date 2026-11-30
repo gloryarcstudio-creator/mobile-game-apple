@@ -30,6 +30,9 @@ namespace PipHop
         /// <summary>Called once after launch: consent, SDK start, first ad requests.</summary>
         public virtual void Prepare() { }
 
+        /// <summary>One line for the diagnostics window: consent, SDK state, the last error.</summary>
+        public virtual string Status { get { return "ads " + GetType().Name; } }
+
         /// <summary>Opens the ad privacy options (settings entry).</summary>
         public virtual void ShowPrivacyOptions() { }
 

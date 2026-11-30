@@ -1,8 +1,10 @@
 {
-  "qaMode": true,
+  "qaMode": false,
   "testAds": true,
-  "privacyUrl": "",
+  "privacyUrl": "https://protekgames.com/privacy/#pip-hop",
   "admob": {
+    "androidAppId": "",
+    "iosAppId": "",
     "androidRewarded": "",
     "androidInterstitial": "",
     "iosRewarded": "",

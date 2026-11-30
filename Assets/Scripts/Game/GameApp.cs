@@ -689,10 +689,23 @@ namespace PipHop
                         if (Config.HasPrivacyUrl) Application.OpenURL(Config.PrivacyUrl);
                         else Dialogs.Alert(null, L.T("Адрес политики будет подключён перед публикацией."), null, new DialogButton("OK", null, true));
                         break;
+                    case 8: OpenDiagnostics(); break;
                 }
                 Wallet.Save();
                 dirty = true;
             }, L.T("Закрыть"));
+        }
+
+        /// <summary>
+        /// The version row of the settings: build, consent and SDK state, also copied to the clipboard so a
+        /// tester can paste it into a message. It works in store builds too and shows no personal data.
+        /// </summary>
+        private void OpenDiagnostics()
+        {
+            string text = Application.identifier + " " + Application.version + (Config.QaMode ? " QA" : "") + (Debug.isDebugBuild ? " dev" : "")
+                + "\n" + Ads.Status + "\n" + Store.Status + "\n" + SystemInfo.operatingSystem + " · " + L.Language;
+            GUIUtility.systemCopyBuffer = text;
+            Dialogs.Alert("Pip & Hop · " + Application.version, text, null, new DialogButton("OK", null, true));
         }
 
         private void OpenHowToPlay()

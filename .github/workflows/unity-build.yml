@@ -1,6 +1,7 @@
 name: Unity build
 
-# Compiles the Unity project and builds the QA APK (debug-signed, purchases and ads simulated).
+# Compiles the Unity project and builds two debug-signed APKs: QA (purchases and ads simulated) and
+# candidate (the store configuration: real billing, AdMob with the consent window, test ads until live ids are set).
 # Needs two repository secrets: UNITY_EMAIL and UNITY_PASSWORD (see docs/CI_BUILD_RU.md).
 # Without them the job passes without building, so pull requests stay green.
 
@@ -42,14 +43,14 @@ jobs:
         if: steps.license.outputs.present == 'true'
         with:
           path: Library
-          key: Library-Android-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
+          key: Library-Android-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt', 'Assets/csc.rsp') }}
           restore-keys: Library-Android-
 
       - name: Free disk space for the Android build image
         if: steps.license.outputs.present == 'true'
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
 
-      - name: Build the QA APK
+      - name: Build the QA and candidate APKs
         if: steps.license.outputs.present == 'true'
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -57,13 +58,26 @@ jobs:
         run: |
           version=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt)
           docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD:/project" -w /project \
-            "unityci/editor:ubuntu-${version}-android-3" bash ci/unity-build.sh
+            "unityci/editor:ubuntu-${version}-android-3" bash ci/unity-build.sh AndroidQaApk AndroidCandidateApk
+
+      - name: Check what the APKs contain
+        if: steps.license.outputs.present == 'true'
+        run: |
+          bash ci/inspect-android.sh Builds/Android/*-qa.apk
+          bash ci/inspect-android.sh Builds/Android/*-candidate.apk --require-sdks
 
       - uses: actions/upload-artifact@v4
         if: steps.license.outputs.present == 'true'
         with:
           name: PipHop-QA-apk
-          path: Builds/Android/*.apk
+          path: Builds/Android/*-qa.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: steps.license.outputs.present == 'true'
+        with:
+          name: PipHop-candidate-apk
+          path: Builds/Android/*-candidate.apk
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
