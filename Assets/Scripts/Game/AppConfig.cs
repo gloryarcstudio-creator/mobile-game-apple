@@ -17,6 +17,11 @@ namespace PipHop
         public bool TestAds = true;
         public string PrivacyUrl = "";
         public string RewardedAndroid = "", InterstitialAndroid = "", RewardedIos = "", InterstitialIos = "";
+        /// <summary>AdMob app ids (ca-app-pub-…~…); the editor writes them into the Google Mobile Ads settings.</summary>
+        public string AppIdAndroid = "", AppIdIos = "";
+
+        /// <summary>Set by the screenshot tool: forces QA mode whatever the config file says.</summary>
+        public static bool ForceQa;
 
         // Google's documented sample units; they always serve test ads.
         private const string TestRewardedAndroid = "ca-app-pub-3940256099942544/5224354917", TestInterstitialAndroid = "ca-app-pub-3940256099942544/1033173712";
@@ -26,7 +31,7 @@ namespace PipHop
         {
             AppConfig config = new AppConfig();
             TextAsset asset = Resources.Load<TextAsset>("Config/piphop-config");
-            if (asset == null) return config;
+            if (asset == null) { config.QaMode = true; return config; }
             try
             {
                 Dictionary<string, object> j = MiniJson.ParseObject(asset.text);
@@ -34,6 +39,8 @@ namespace PipHop
                 config.TestAds = MiniJson.Flag(j, "testAds", true);
                 config.PrivacyUrl = MiniJson.Str(j, "privacyUrl", "");
                 Dictionary<string, object> admob = MiniJson.Obj(j, "admob");
+                config.AppIdAndroid = MiniJson.Str(admob, "androidAppId", "");
+                config.AppIdIos = MiniJson.Str(admob, "iosAppId", "");
                 config.RewardedAndroid = MiniJson.Str(admob, "androidRewarded", "");
                 config.InterstitialAndroid = MiniJson.Str(admob, "androidInterstitial", "");
                 config.RewardedIos = MiniJson.Str(admob, "iosRewarded", "");
@@ -44,6 +51,16 @@ namespace PipHop
                 Debug.LogError("PipHop: piphop-config.json is invalid, staying in QA mode. " + e.Message);
                 config.QaMode = true;
             }
+            // QA builds are compiled with PIPHOP_QA (PipHop > Build > Android QA APK), so one config file serves both.
+#if PIPHOP_QA
+            config.QaMode = true;
+#endif
+            if (ForceQa) config.QaMode = true;
+            // Candidate and internal-testing builds are compiled with PIPHOP_TEST_ADS: on the team's own phones
+            // only Google's test ads may appear, because taps on one's own live ads can get the AdMob account blocked.
+#if PIPHOP_TEST_ADS
+            config.TestAds = true;
+#endif
             return config;
         }
 

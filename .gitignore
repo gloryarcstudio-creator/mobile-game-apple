@@ -47,3 +47,7 @@ node_modules/
 
 # CI screenshots
 /Screenshots/
+
+# Written by the editor from piphop-config.json before each build
+/Assets/GoogleMobileAds/
+/.signing/

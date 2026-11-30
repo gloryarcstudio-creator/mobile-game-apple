@@ -14,6 +14,9 @@ namespace PipHop
 
         protected StoreService(GameApp app) { App = app; }
 
+        /// <summary>One line for the diagnostics window.</summary>
+        public virtual string Status { get { return "store " + GetType().Name; } }
+
         /// <summary>Localised price text for a buy button.</summary>
         public abstract string Price(string productId);
 

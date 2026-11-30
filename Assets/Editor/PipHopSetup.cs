@@ -23,8 +23,10 @@ namespace PipHop.EditorTools
         /// <summary>Marketing version. The native builds were 1.7; the Unity port continues from there.</summary>
         public const string Version = "1.8.0";
         /// <summary>Must be higher than every versionCode already uploaded to Google Play (native 1.7 used 17001).</summary>
-        public const int AndroidVersionCode = 18000;
+        public const int AndroidVersionCode = 18001;
         public const string IosBuildNumber = "1";
+        /// <summary>Target API level that Google Play requires for new uploads.</summary>
+        public const int TargetApi = 36;
 
         static PipHopSetup()
         {
@@ -51,7 +53,15 @@ namespace PipHop.EditorTools
 
             PlayerSettings.Android.bundleVersionCode = AndroidVersionCode;
             PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26; // Android 8.0, as in the native build
+#if UNITY_ANDROID
+            // Google Play asks for API 36. Use it when that SDK platform is installed, otherwise the newest one there is.
+            string sdk = UnityEditor.Android.AndroidExternalToolsSettings.sdkRootPath;
+            bool has36 = !string.IsNullOrEmpty(sdk) && Directory.Exists(Path.Combine(sdk, "platforms", "android-" + TargetApi));
+            PlayerSettings.Android.targetSdkVersion = has36 ? (AndroidSdkVersions)TargetApi : AndroidSdkVersions.AndroidApiLevelAuto;
+            if (!has36) Debug.LogWarning("PipHop: Android SDK platform " + TargetApi + " is not installed (" + sdk + "); the target API is left on Auto. Install it with sdkmanager \"platforms;android-" + TargetApi + "\".");
+#else
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
+#endif
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
             PlayerSettings.Android.renderOutsideSafeArea = true;

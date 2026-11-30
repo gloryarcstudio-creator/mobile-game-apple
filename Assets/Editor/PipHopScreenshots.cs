@@ -37,6 +37,7 @@ namespace PipHop.EditorTools
             EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload;
             Directory.CreateDirectory("Screenshots");
             GameApp.CaptureSize = new Vector2Int(Width, Height);
+            AppConfig.ForceQa = true; // no store and no ad network while the screens are photographed
             index = 0;
             shown = false;
             camera = null;
