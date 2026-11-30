@@ -22,6 +22,13 @@ namespace PipHop.EditorTools
         private const string KeystoreVar = "PIPHOP_KEYSTORE", KeystorePassVar = "PIPHOP_KEYSTORE_PASS", KeyAliasVar = "PIPHOP_KEY_ALIAS", KeyPassVar = "PIPHOP_KEY_PASS", TeamVar = "PIPHOP_APPLE_TEAM_ID";
         // Optional overrides for a store upload: every upload needs a higher build number than the previous one.
         private const string VersionCodeVar = "PIPHOP_VERSION_CODE", VersionVar = "PIPHOP_VERSION";
+        /// <summary>
+        /// PIPHOP_INTERNAL=1: a signed bundle for Google Play internal testing that may still use Google's test
+        /// ads. It lets the store entry, the products and real purchases be set up before the AdMob ids exist.
+        /// </summary>
+        private const string InternalVar = "PIPHOP_INTERNAL";
+
+        public static bool InternalBuild { get { return Env(InternalVar) == "1"; } }
 
         [MenuItem("PipHop/Build/Android QA APK (simulated store and ads)")]
         public static void AndroidQaApk() { Build(BuildTarget.Android, false, false); }
@@ -66,6 +73,10 @@ namespace PipHop.EditorTools
             if (!config.HasPrivacyUrl) missing.Add("\"privacyUrl\": an https:// address of the published privacy policy");
             if (!TypeExists("UnityEngine.Purchasing.StoreController")) missing.Add("Unity IAP 5: package com.unity.purchasing (Packages/manifest.json)");
             if (!TypeExists("GoogleMobileAds.Api.MobileAds")) missing.Add("AdMob: package com.google.ads.mobile (Packages/manifest.json)");
+            else if (InternalBuild)
+            {
+                if (!config.TestAds) missing.Add("\"testAds\": true for an internal build (or build without " + InternalVar + ")");
+            }
             else
             {
                 if (!PipHopAdMobSetup.IsAppId(ios ? config.AppIdIos : config.AppIdAndroid)) missing.Add("\"admob." + (ios ? "iosAppId" : "androidAppId") + "\": the AdMob app id (ca-app-pub-…~…)");
@@ -115,7 +126,7 @@ namespace PipHop.EditorTools
                     PlayerSettings.Android.bundleVersionCode = code;
                     PlayerSettings.iOS.buildNumber = code.ToString();
                 }
-                string name = "PipHop-" + PlayerSettings.bundleVersion + (release ? "" : candidate ? "-candidate" : "-qa");
+                string name = "PipHop-" + PlayerSettings.bundleVersion + (release ? InternalBuild ? "-internal" : "" : candidate ? "-candidate" : "-qa");
                 string location;
                 if (target == BuildTarget.iOS)
                 {

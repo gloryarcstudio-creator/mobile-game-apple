@@ -2,7 +2,8 @@ name: Release Android
 
 # Builds the signed bundle (.aab) for Google Play. It runs when a branch named release/... is pushed, or by
 # hand from the Actions tab once this file is on the default branch. Nothing is uploaded to Google Play:
-# the bundle is an artifact of the run. Secrets it needs (see docs/RELEASE_BUILD_RU.md):
+# the bundle is an artifact of the run. A branch named release/internal-... builds the bundle for internal
+# testing, which may still show Google's test ads. Secrets it needs (see docs/RELEASE_BUILD_RU.md):
 #   UNITY_EMAIL, UNITY_PASSWORD                        the Unity account
 #   ANDROID_KEYSTORE_BASE64                            the upload keystore file, base64
 #   ANDROID_KEYSTORE_PASS, ANDROID_KEY_ALIAS, ANDROID_KEY_PASS
@@ -15,6 +16,10 @@ on:
       version_code:
         description: Android version code (must be higher than every upload before it)
         required: false
+      internal:
+        description: Build for internal testing (test ads allowed)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -67,6 +72,7 @@ jobs:
           PIPHOP_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
           PIPHOP_VERSION_CODE: ${{ inputs.version_code }}
           PIPHOP_SCREENSHOTS: '0'
+          PIPHOP_INTERNAL: ${{ (startsWith(github.ref_name, 'release/internal') || inputs.internal == 'true') && '1' || '0' }}
         run: |
           # The keystore lives outside the checkout and is removed right after the build.
           keys="$RUNNER_TEMP/keys"
@@ -75,7 +81,7 @@ jobs:
           version=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt)
           status=0
           docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -e PIPHOP_KEYSTORE=/keys/upload.keystore \
-            -e PIPHOP_KEYSTORE_PASS -e PIPHOP_KEY_ALIAS -e PIPHOP_KEY_PASS -e PIPHOP_VERSION_CODE -e PIPHOP_SCREENSHOTS \
+            -e PIPHOP_KEYSTORE_PASS -e PIPHOP_KEY_ALIAS -e PIPHOP_KEY_PASS -e PIPHOP_VERSION_CODE -e PIPHOP_SCREENSHOTS -e PIPHOP_INTERNAL \
             -v "$keys:/keys:ro" -v "$PWD:/project" -w /project \
             "unityci/editor:ubuntu-${version}-android-3" bash ci/unity-build.sh AndroidReleaseBundle || status=$?
           rm -rf "$keys"
