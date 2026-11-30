@@ -23,7 +23,7 @@ namespace PipHop.EditorTools
         /// <summary>Marketing version. The native builds were 1.7; the Unity port continues from there.</summary>
         public const string Version = "1.8.0";
         /// <summary>Must be higher than every versionCode already uploaded to Google Play (native 1.7 used 17001).</summary>
-        public const int AndroidVersionCode = 18000;
+        public const int AndroidVersionCode = 18001;
         public const string IosBuildNumber = "1";
         /// <summary>Target API level that Google Play requires for new uploads.</summary>
         public const int TargetApi = 36;

@@ -1,6 +1,6 @@
 # Pip & Hop: чек-лист выпуска в Google Play и App Store
 
-Версия Unity-порта: **1.8.0**, Android `versionCode` **18000** (у нативной 1.7 был 17001). Значения лежат в `Assets/Editor/PipHopSetup.cs`.
+Версия Unity-порта: **1.8.0**, Android `versionCode` **18001** (у нативной 1.7 был 17001). Значения лежат в `Assets/Editor/PipHopSetup.cs`.
 
 ## 0. Что нужно от владельца
 

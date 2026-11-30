@@ -56,6 +56,11 @@ namespace PipHop
             config.QaMode = true;
 #endif
             if (ForceQa) config.QaMode = true;
+            // Candidate and internal-testing builds are compiled with PIPHOP_TEST_ADS: on the team's own phones
+            // only Google's test ads may appear, because taps on one's own live ads can get the AdMob account blocked.
+#if PIPHOP_TEST_ADS
+            config.TestAds = true;
+#endif
             return config;
         }
 

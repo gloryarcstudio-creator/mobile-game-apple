@@ -18,6 +18,8 @@ namespace PipHop.EditorTools
     {
         /// <summary>QA builds are compiled with this symbol: purchases and ads are simulated whatever the config says.</summary>
         public const string QaDefine = "PIPHOP_QA";
+        /// <summary>Candidate and internal builds: Google's test ads instead of the live units.</summary>
+        public const string TestAdsDefine = "PIPHOP_TEST_ADS";
         // Signing data comes from the environment (or from Player > Publishing Settings); it is never stored in the repository.
         private const string KeystoreVar = "PIPHOP_KEYSTORE", KeystorePassVar = "PIPHOP_KEYSTORE_PASS", KeyAliasVar = "PIPHOP_KEY_ALIAS", KeyPassVar = "PIPHOP_KEY_PASS", TeamVar = "PIPHOP_APPLE_TEAM_ID";
         // Optional overrides for a store upload: every upload needs a higher build number than the previous one.
@@ -73,11 +75,7 @@ namespace PipHop.EditorTools
             if (!config.HasPrivacyUrl) missing.Add("\"privacyUrl\": an https:// address of the published privacy policy");
             if (!TypeExists("UnityEngine.Purchasing.StoreController")) missing.Add("Unity IAP 5: package com.unity.purchasing (Packages/manifest.json)");
             if (!TypeExists("GoogleMobileAds.Api.MobileAds")) missing.Add("AdMob: package com.google.ads.mobile (Packages/manifest.json)");
-            else if (InternalBuild)
-            {
-                if (!config.TestAds) missing.Add("\"testAds\": true for an internal build (or build without " + InternalVar + ")");
-            }
-            else
+            else if (!InternalBuild) // an internal build is compiled with test ads, whatever the config says
             {
                 if (!PipHopAdMobSetup.IsAppId(ios ? config.AppIdIos : config.AppIdAndroid)) missing.Add("\"admob." + (ios ? "iosAppId" : "androidAppId") + "\": the AdMob app id (ca-app-pub-…~…)");
                 if (config.TestAds) missing.Add("\"testAds\": false (the build would show Google's test ads)");
@@ -155,6 +153,7 @@ namespace PipHop.EditorTools
                 options.targetGroup = target == BuildTarget.iOS ? BuildTargetGroup.iOS : BuildTargetGroup.Android;
                 options.options = BuildOptions.None;
                 if (!release && !candidate) options.extraScriptingDefines = new[] { QaDefine };
+                else if (candidate || InternalBuild) options.extraScriptingDefines = new[] { TestAdsDefine };
                 BuildReport report = BuildPipeline.BuildPlayer(options);
                 if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Build finished with result " + report.summary.result + " (" + report.summary.totalErrors + " errors).");
                 Debug.Log("PipHop: built " + location + " (" + (report.summary.totalSize / (1024 * 1024)) + " MB), version " + PlayerSettings.bundleVersion

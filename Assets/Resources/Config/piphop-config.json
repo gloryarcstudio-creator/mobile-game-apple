@@ -1,12 +1,12 @@
 {
   "qaMode": false,
-  "testAds": true,
+  "testAds": false,
   "privacyUrl": "https://protekgames.com/privacy/#pip-hop",
   "admob": {
-    "androidAppId": "",
+    "androidAppId": "ca-app-pub-3555927089972039~6906451906",
     "iosAppId": "",
-    "androidRewarded": "",
-    "androidInterstitial": "",
+    "androidRewarded": "ca-app-pub-3555927089972039/5568660361",
+    "androidInterstitial": "ca-app-pub-3555927089972039/3113887415",
     "iosRewarded": "",
     "iosInterstitial": ""
   }
