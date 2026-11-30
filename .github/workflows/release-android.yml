@@ -78,6 +78,20 @@ jobs:
           keys="$RUNNER_TEMP/keys"
           mkdir -p "$keys"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$keys/upload.keystore"
+          # Fail early, with a clear reason, when the secrets do not describe a usable keystore.
+          size=$(stat -c %s "$keys/upload.keystore")
+          echo "Keystore file: $size bytes"
+          if [ "$size" -lt 1000 ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 does not decode to a keystore file ($size bytes). Paste the whole base64 text of the .keystore file."
+            rm -rf "$keys"; exit 1
+          fi
+          if ! keytool -list -keystore "$keys/upload.keystore" -storepass "$PIPHOP_KEYSTORE_PASS" -alias "$PIPHOP_KEY_ALIAS" > "$keys/list.txt" 2>&1; then
+            echo "::error::The keystore did not open with ANDROID_KEYSTORE_PASS and ANDROID_KEY_ALIAS: $(head -n 1 "$keys/list.txt")"
+            rm -rf "$keys"; exit 1
+          fi
+          echo "Keystore opens and holds the alias."
+          rm -f "$keys/list.txt"
+          chmod -R a+rX "$keys"
           version=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt)
           status=0
           docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -e PIPHOP_KEYSTORE=/keys/upload.keystore \
