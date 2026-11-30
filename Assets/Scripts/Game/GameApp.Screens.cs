@@ -13,6 +13,7 @@ namespace PipHop
         private Text hudScore, hudHint, hudLeaves, hudStreak;
         private int hudScoreValue, hudLeavesValue, hudStreakValue;
         private float scorePop, leafPop;
+        private string shownScreen;
 
         /// <summary>Throws the current screen away and builds the one for the present route and phase.</summary>
         private void Rebuild()
@@ -25,6 +26,13 @@ namespace PipHop
             }
             hudScore = hudHint = hudLeaves = hudStreak = null;
             uiRoot = Ui.Stretch("Screen", uiLayer);
+            // A screen that was not on display a moment ago slides in; a rebuild of the same screen does not,
+            // and the flight HUD never does.
+            string screen = route == RouteShop ? "shop" : route == RouteGallery ? "gallery"
+                : Engine.Phase == Phase.Ready ? "menu" : Engine.Phase == Phase.Over ? "over"
+                : Engine.Phase == Phase.Paused && !resumeArmed ? "paused" : "flight";
+            if (screen != shownScreen && screen != "flight" && shownScreen != null) uiRoot.gameObject.AddComponent<ScreenIn>();
+            shownScreen = screen;
             if (route == RouteShop) { BuildShop(); return; }
             if (route == RouteGallery) { BuildGallery(); return; }
             switch (Engine.Phase)
@@ -107,7 +115,7 @@ namespace PipHop
 
             float y = H - bottom - 158;
             Ui.Panel(p, 18, y, 354, 158, Ui.Paper, 30);
-            Ui.MakeButton(p, L.T("Играть"), 38, y + 18, 314, 64, true, StartRun, "icon-play", 27, 24);
+            Ui.MakeButton(p, L.T("Играть"), 38, y + 18, 314, 64, true, StartRun, "icon-play", 27, 24).GetComponent<PressScale>().Breathe = true;
             Ui.Panel(p, 38, y + 100, 150, 38, Ui.Smoke, 15);
             Ui.Fitted(p, L.Format("best_format", Wallet.Best), 38, y + 100, 150, 38, 15, Color.white, true);
             Ui.MakeButton(p, L.T(Wallet.NoAds() ? "Без рекламы ✓" : "Без рекламы"), 206, y + 98, 146, 42, false, () => { OpenShop(); shopTab = 2; }, null, 14, 15, false, false, Wallet.NoAds() ? "mint" : "red");
@@ -255,7 +263,7 @@ namespace PipHop
                     () => Ads.Reward(() => { Wallet.Earn(Engine.DoubleRun()); dirty = true; }), "GoldenLeaf", 17, -1, false, false, "yellow");
                 cursor += 58;
             }
-            Ui.MakeButton(p, L.T("Ещё раз"), 48, cursor, 294, 52, true, () => Ads.Between(StartRun), null, 20);
+            Ui.MakeButton(p, L.T("Ещё раз"), 48, cursor, 294, 52, true, () => Ads.Between(StartRun), null, 20).GetComponent<PressScale>().Breathe = true;
             cursor += 62;
             Ui.MakeButton(p, L.T("В главное меню"), 48, cursor, 294, 43, false, OpenMenu);
         }
