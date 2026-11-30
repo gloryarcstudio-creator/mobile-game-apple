@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,7 +11,8 @@ namespace PipHop
     /// </summary>
     public static class Ui
     {
-        public static readonly Color Ink = Rgb(0x2E4A33), Paper = Rgb(0xFFFAED), Coral = Rgb(0xDD413D);
+        // Ink is the dark brown of the plate outlines; Smoke is the marker colour of the dark translucent chip.
+        public static readonly Color Ink = Rgb(0x3A2414), Paper = Rgb(0xFFFAED), Coral = Rgb(0xF0433D), Smoke = new Color(.2f, .12f, .06f, .8f);
 
         /// <summary>Body text font and the heavier face used for titles, numbers and buttons.</summary>
         public static Font Font, HeavyFont;
@@ -32,8 +34,9 @@ namespace PipHop
             public float Lip;
         }
 
-        private const float SkinSide = 24, SkinTop = 20, SkinBelow = 30;
-        private static Skin coral, cream, green, paper, card;
+        private const float SkinSide = 24, SkinTop = 20, SkinBelow = 30, SkinFoot = 24;
+        private static readonly Dictionary<string, Skin> buttons = new Dictionary<string, Skin>();
+        private static Skin paper, card, chip;
 
         /// <param name="bundledFont">False keeps the system font (languages the bundled font has no glyphs for).</param>
         public static void Init(ArtStore store, bool bundledFont = true)
@@ -48,11 +51,12 @@ namespace PipHop
                 heavyIsFace = Font != null && HeavyFont != null;
             }
             if (!heavyIsFace) Font = HeavyFont = LoadFont();
-            coral = LoadSkin("ui-btn-coral", 14);
-            cream = LoadSkin("ui-btn-cream", 12);
-            green = LoadSkin("ui-btn-green", 12);
-            paper = LoadSkin("ui-panel", 10);
-            card = LoadSkin("ui-card", 8);
+            buttons.Clear();
+            foreach (string tone in new[] { "green", "yellow", "blue", "red", "cream", "mint" })
+                buttons[tone] = LoadSkin("ui-btn-" + tone, SkinFoot);
+            paper = LoadSkin("ui-panel", SkinFoot);
+            card = LoadSkin("ui-card", SkinFoot);
+            chip = LoadSkin("ui-chip", SkinFoot);
             if (Font != null && Font.fontSize > 0 && Font.lineHeight > 0) LineRatio = Mathf.Clamp((float)Font.lineHeight / Font.fontSize, 1f, 1.5f);
             round = Slice(store.Get("ui-round"));
             ring = Slice(store.Get("ui-ring"));
@@ -111,6 +115,7 @@ namespace PipHop
             if (radius <= 0) return null;
             if (color == Paper) return paper;
             if (color == Color.white) return card;
+            if (color == Smoke) return chip;
             return null;
         }
 
@@ -304,7 +309,7 @@ namespace PipHop
         /// A pill button. A leading icon (white texture, tinted like the text) may precede the label; a trailing
         /// check mark in the label text is drawn as an icon because many system fonts lack that glyph.
         /// </summary>
-        public static Button MakeButton(Transform parent, string label, float x, float y, float w, float h, bool primary, Action action, string icon = null, float size = 17, float radius = -1, bool white = false, bool bare = false)
+        public static Button MakeButton(Transform parent, string label, float x, float y, float w, float h, bool primary, Action action, string icon = null, float size = 17, float radius = -1, bool white = false, bool bare = false, string tone = null)
         {
             RectTransform rt = Box("Button", parent, x, y, w, h);
             label = label ?? "";
@@ -312,9 +317,11 @@ namespace PipHop
             if (check) label = label.Substring(0, label.Length - 1).TrimEnd();
             if (radius < 0) radius = Mathf.Min(22, h / 2);
 
-            // Coral for the main action, green for "already chosen", cream for everything else. A bare button
-            // has no plate of its own (a segment of a track) and only catches taps.
-            Skin skin = primary ? coral : check ? green : cream;
+            // Tones: green for the main action, mint for "already chosen", cream for neutral rows; yellow, blue
+            // and red are picked by the caller. A bare button has no plate of its own (a segment of a track).
+            if (tone == null) tone = primary ? "green" : check ? "mint" : "cream";
+            Skin skin;
+            buttons.TryGetValue(tone, out skin);
             Image background = Box("Plate", rt, 0, 0, w, h).gameObject.AddComponent<Image>();
             if (bare) background.color = Color.clear;
             else if (skin != null) PlaceSkin(background, skin, 0, 0, w, h, radius);
@@ -323,10 +330,13 @@ namespace PipHop
                 Round(background, radius, round);
                 background.color = primary ? Coral : white ? Color.white : Paper;
             }
-            Color ink = primary ? Color.white : Ink;
+            bool bright = !bare && (tone == "green" || tone == "blue" || tone == "red");
+            Color ink = bright ? Color.white : tone == "yellow" && !bare ? Rgb(0x5A2E0A) : Ink;
 
             float iconSize = Mathf.Min(h * .5f, size * 1.15f), gap = label.Length > 0 ? size * .35f : 0;
             float lead = icon != null ? iconSize + gap : 0, trail = check ? iconSize * .8f + size * .25f : 0;
+            // The plate's inner shade takes the bottom of the body, so the content sits a little higher.
+            float lift = bare ? 0 : radius * .1f;
             Text text = null;
             float textWidth = 0;
             if (label.Length > 0)
@@ -334,18 +344,12 @@ namespace PipHop
                 text = NewText(Box("Label", rt, 0, 0, w, h), label, size, ink, true, TextAnchor.MiddleCenter);
                 Fit(text, size, w - 16 - lead - trail);
                 textWidth = Mathf.Min(text.preferredWidth, w - 16 - lead - trail);
-                text.rectTransform.anchoredPosition = new Vector2((lead - trail) / 2, 0);
-                if (primary && !bare)
-                {
-                    // A thin dark edge under white text keeps it crisp on the gradient.
-                    Shadow edge = text.gameObject.AddComponent<Shadow>();
-                    edge.effectColor = Rgba(0x8C1E22, .5f);
-                    edge.effectDistance = new Vector2(0, -1.2f);
-                }
+                text.rectTransform.anchoredPosition = new Vector2((lead - trail) / 2, lift);
+                if (bright) Stroke(text, tone == "green" ? Rgb(0x2B6B12) : tone == "blue" ? Rgb(0x1B5E9E) : Rgb(0x8E1D22), Mathf.Max(1, text.fontSize * .075f), 0);
             }
             float start = (w - (lead + textWidth + trail)) / 2;
-            if (icon != null) Picture(rt, art.Get(icon), start + iconSize / 2, h / 2, iconSize, iconSize, icon == "GoldenLeaf" ? Color.white : ink);
-            if (check) Picture(rt, art.Get("icon-check"), start + lead + textWidth + size * .25f + iconSize * .4f, h / 2, iconSize * .8f, iconSize * .8f, ink);
+            if (icon != null) Picture(rt, art.Get(icon), start + iconSize / 2, h / 2 - lift, iconSize, iconSize, icon == "GoldenLeaf" ? Color.white : ink);
+            if (check) Picture(rt, art.Get("icon-check"), start + lead + textWidth + size * .25f + iconSize * .4f, h / 2 - lift, iconSize * .8f, iconSize * .8f, ink);
 
             background.raycastTarget = action != null;
             if (action != null)
@@ -360,15 +364,13 @@ namespace PipHop
             return null;
         }
 
-        /// <summary>A white rim and a soft drop shadow around large display text (the logo, the score).</summary>
-        public static void Emboss(Text text, float rim)
+        /// <summary>A solid outline around text, optionally with a hard drop below it.</summary>
+        public static void Stroke(Text text, Color color, float width, float drop)
         {
-            Outline outline = text.gameObject.AddComponent<Outline>();
-            outline.effectColor = Color.white;
-            outline.effectDistance = new Vector2(rim, rim);
-            Shadow shadow = text.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = Rgba(0x2E4A33, .3f);
-            shadow.effectDistance = new Vector2(0, -rim * 1.6f);
+            TextStroke stroke = text.gameObject.AddComponent<TextStroke>();
+            stroke.Color = color;
+            stroke.Width = width;
+            stroke.Drop = drop;
         }
     }
 }

@@ -216,25 +216,38 @@ function page_main(glyphData) {
   { const c = make(130, 130, 1); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(0, 0, 130, 130, 64); c.fill(); save('ui-round', c); }
   { const c = make(130, 130, 1); c.strokeStyle = '#fff'; c.lineWidth = 5.4; c.beginPath(); c.roundRect(2.7, 2.7, 124.6, 124.6, 61.3); c.stroke(); save('ui-ring', c); }
 
-  // ---------- UI skin (cycle 14): 9-slice plates with a baked soft shadow, a darker bottom lip and a top gloss ----------
-  // Geometry shared with Ui.cs: the 130x130 body (64px corners) sits at (24, 20); the lip hangs `lip` px below it and
-  // 30px more are left for the shadow. Borders are therefore left/right 88, top 84, bottom 64 + lip + 30.
+  // ---------- UI skin "juicy arcade": 9-slice plates with a dark outline, a thicker dark foot, an inner bottom
+  // shade and a top gloss band, plus a soft shadow ----------
+  // Geometry shared with Ui.cs: the 130x130 body (64px corners) sits at (24, 20). The outline reaches 10px around
+  // it and FOOT px more below; 30px under that are left for the shadow. Borders: left/right 88, top 84,
+  // bottom 64 + FOOT + 30.
+  const FOOT = 24, OUT = 10;
   function plate(name, o) {
-    const W = 178, H = 20 + 130 + o.lip + 30, c = make(W, H, 1);
-    const shape = dy => { c.beginPath(); c.roundRect(24, 20 + dy, 130, 130, 64); };
-    c.save(); c.shadowColor = o.shadow; c.shadowBlur = 14; c.shadowOffsetY = 7; c.fillStyle = o.lipColor; shape(o.lip); c.fill(); c.restore();
-    c.fillStyle = o.lipColor; shape(o.lip); c.fill();
-    const g = c.createLinearGradient(0, 20, 0, 150); g.addColorStop(0, o.top); g.addColorStop(1, o.bottom);
-    c.fillStyle = g; shape(0); c.fill();
-    if (o.stroke) { c.strokeStyle = o.stroke; c.lineWidth = o.strokeWidth || 3; c.beginPath(); const h = (o.strokeWidth || 3) / 2; c.roundRect(24 + h, 20 + h, 130 - 2 * h, 130 - 2 * h, 64 - h); c.stroke(); }
-    if (o.gloss) { c.save(); shape(0); c.clip(); const k = c.createLinearGradient(0, 22, 0, 84); k.addColorStop(0, 'rgba(255,255,255,' + o.gloss + ')'); k.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = k; c.beginPath(); c.roundRect(30, 24, 118, 62, 58); c.fill(); c.restore(); }
+    const W = 178, H = 20 + 130 + FOOT + 30, c = make(W, H, 1), drop = o.flat ? 0 : FOOT - OUT, line = o.outline || '#3A2414';
+    const body = dy => { c.beginPath(); c.roundRect(24, 20 + dy, 130, 130, 64); };
+    const rim = () => { c.beginPath(); c.roundRect(24 - OUT, 20 - OUT, 130 + 2 * OUT, 130 + 2 * OUT + drop, 64 + OUT); };
+    c.save(); c.shadowColor = o.shadow || 'rgba(30,18,8,.34)'; c.shadowBlur = 11; c.shadowOffsetY = 6; c.fillStyle = line; rim(); c.fill(); c.restore();
+    c.fillStyle = line; rim(); c.fill();
+    c.save(); body(0); c.clip();
+    if (o.shade) { c.fillStyle = o.shade; c.fillRect(0, 0, W, H); }
+    const g = c.createLinearGradient(0, 20, 0, 150 - (o.shade ? 15 : 0)); g.addColorStop(0, o.top); g.addColorStop(1, o.bottom);
+    c.fillStyle = g; body(o.shade ? -15 : 0); c.fill();
+    if (o.gloss) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(255,255,255,' + o.gloss + ')'; c.beginPath(); c.roundRect(24, 20, 130, 130, 64); c.roundRect(24, 20 + 11, 130, 130, 64); c.fill('evenodd'); }
+    c.restore();
+    if (o.inner) { c.strokeStyle = o.inner; c.lineWidth = 7; c.beginPath(); c.roundRect(27.5, 23.5, 123, 123, 60.5); c.stroke(); }
     save(name, c);
   }
-  plate('ui-btn-coral', { lip: 14, lipColor: '#A8272C', top: '#FF7A68', bottom: '#E03A38', gloss: .34, shadow: 'rgba(120,30,30,.38)' });
-  plate('ui-btn-cream', { lip: 12, lipColor: '#D6BB84', top: '#FFFFFF', bottom: '#FFF0CE', stroke: '#F0DFB6', gloss: 0, shadow: 'rgba(70,60,30,.26)' });
-  plate('ui-btn-green', { lip: 12, lipColor: '#9CC07A', top: '#F3FBE8', bottom: '#D8EEC0', stroke: '#BFDBA2', gloss: 0, shadow: 'rgba(50,80,40,.22)' });
-  plate('ui-panel', { lip: 10, lipColor: '#DEC896', top: '#FFFDF5', bottom: '#FFF5DC', stroke: '#FFFFFF', strokeWidth: 5, gloss: 0, shadow: 'rgba(40,50,30,.34)' });
-  plate('ui-card', { lip: 8, lipColor: '#E4D6B4', top: '#FFFFFF', bottom: '#FFFFFF', stroke: '#F3E9CF', gloss: 0, shadow: 'rgba(60,60,40,.20)' });
+  plate('ui-btn-green', { top: '#9FEC42', bottom: '#43BB20', shade: '#2C8E14', gloss: .5 });
+  plate('ui-btn-yellow', { top: '#FFE680', bottom: '#FFB730', shade: '#E08A12', gloss: .65 });
+  plate('ui-btn-blue', { top: '#74D6FF', bottom: '#2E9EF2', shade: '#1C73C4', gloss: .55 });
+  plate('ui-btn-red', { top: '#FF8E70', bottom: '#F0433D', shade: '#B8262A', gloss: .5 });
+  plate('ui-btn-cream', { top: '#FFFFFF', bottom: '#FFF0CC', shade: '#E3C88F', gloss: 0 });
+  plate('ui-btn-mint', { top: '#F4FCE8', bottom: '#D4EEB8', shade: '#A8D184', gloss: 0 });
+  plate('ui-panel', { top: '#FFFAE8', bottom: '#FFEABC', inner: '#FFFFFF' });
+  plate('ui-card', { top: '#FFFFFF', bottom: '#FFFDF6', inner: '#F6ECD2', outline: '#5A3A20', shadow: 'rgba(30,18,8,.22)' });
+  plate('ui-chip', { top: 'rgba(52,32,16,.80)', bottom: 'rgba(40,24,12,.80)', flat: true, shadow: 'rgba(30,18,8,.25)' });
+  // A soft white glow to lift Pip off the painting on the menu.
+  { const c = make(256, 256, 1); const g = c.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(.45, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); save('fx-glow', c); }
   return out;
 }
 
