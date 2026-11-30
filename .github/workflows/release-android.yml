@@ -74,8 +74,9 @@ jobs:
           PIPHOP_SCREENSHOTS: '0'
           PIPHOP_INTERNAL: ${{ (startsWith(github.ref_name, 'release/internal') || inputs.internal == true) && '1' || '0' }}
         run: |
-          # The keystore lives outside the checkout and is removed right after the build.
-          keys="$RUNNER_TEMP/keys"
+          # Unity only finds a keystore that lies inside the project folder. It goes into .signing/, which git
+          # ignores and no later step uploads or caches, and is removed right after the build.
+          keys="$PWD/.signing"
           mkdir -p "$keys"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$keys/upload.keystore"
           # Fail early, with a clear reason, when the secrets do not describe a usable keystore.
@@ -94,9 +95,9 @@ jobs:
           chmod -R a+rX "$keys"
           version=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt)
           status=0
-          docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -e PIPHOP_KEYSTORE=/keys/upload.keystore \
+          docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -e PIPHOP_KEYSTORE=/project/.signing/upload.keystore \
             -e PIPHOP_KEYSTORE_PASS -e PIPHOP_KEY_ALIAS -e PIPHOP_KEY_PASS -e PIPHOP_VERSION_CODE -e PIPHOP_SCREENSHOTS -e PIPHOP_INTERNAL \
-            -v "$keys:/keys:ro" -v "$PWD:/project" -w /project \
+            -v "$PWD:/project" -w /project \
             "unityci/editor:ubuntu-${version}-android-3" bash ci/unity-build.sh AndroidReleaseBundle || status=$?
           rm -rf "$keys"
           exit $status

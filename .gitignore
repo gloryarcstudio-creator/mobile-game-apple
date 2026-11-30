@@ -50,3 +50,4 @@ node_modules/
 
 # Written by the editor from piphop-config.json before each build
 /Assets/GoogleMobileAds/
+/.signing/
