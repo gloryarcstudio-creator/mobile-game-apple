@@ -51,24 +51,23 @@
 
 | Поле | Значение |
 |---|---|
-| `qaMode` | `true` — покупки и реклама имитируются диалогами, сеть не используется. Для магазинов нужно `false`. |
-| `testAds` | `true` — тестовые блоки Google вместо боевых. |
+| `qaMode` | `false` — настоящие покупки и реклама. QA-сборка всё равно имитирует их: она компилируется с символом `PIPHOP_QA`. |
+| `testAds` | `true` — тестовые блоки Google вместо боевых. Для магазинов нужно `false`. |
 | `privacyUrl` | Адрес политики конфиденциальности (https). |
-| `admob.*` | Идентификаторы рекламных блоков для Android и iOS. |
+| `admob.*` | App ID и идентификаторы рекламных блоков для Android и iOS. |
 
-Адаптеры настоящих SDK лежат в `Assets/Scripts/Services/` и выключены, пока пакеты не установлены:
-
-- **Unity IAP**: установите пакет In-App Purchasing, затем **PipHop > Release > Enable Unity IAP**.
-- **AdMob и UMP**: импортируйте Google Mobile Ads Unity Plugin, затем **PipHop > Release > Enable AdMob**.
+Пакеты Unity IAP 5 и Google Mobile Ads уже в `Packages/manifest.json`, адаптеры лежат в `Assets/Scripts/Services/` и включены символами в `Assets/csc.rsp`. Настройки плагина AdMob редактор пишет сам из этого файла перед каждой сборкой.
 
 ## Сборка
 
-Меню **PipHop > Build**: QA APK, Release Bundle (.aab), проект Xcode. Релизная сборка сначала проверяет готовность и выводит список того, чего не хватает. То же из командной строки:
+Меню **PipHop > Build**: QA APK, Candidate APK (конфигурация магазина с отладочной подписью), Release Bundle (.aab), проект Xcode. Релизная сборка сначала проверяет готовность и выводит список того, чего не хватает. То же из командной строки:
 
 ```
 Unity -batchmode -quit -projectPath . -buildTarget Android -executeMethod PipHop.EditorTools.PipHopBuild.AndroidReleaseBundle
 Unity -batchmode -quit -projectPath . -buildTarget iOS -executeMethod PipHop.EditorTools.PipHopBuild.IosRelease
 ```
+
+В GitHub Actions подписанный AAB собирает «Release Android» по ветке `release/...`: [docs/RELEASE_BUILD_RU.md](docs/RELEASE_BUILD_RU.md).
 
 Подпись Android берётся из переменных окружения `PIPHOP_KEYSTORE`, `PIPHOP_KEYSTORE_PASS`, `PIPHOP_KEY_ALIAS`, `PIPHOP_KEY_PASS` либо из Player > Publishing Settings. Ключи и пароли в репозиторий не кладутся.
 
@@ -90,4 +89,4 @@ Unity -batchmode -quit -projectPath . -buildTarget iOS -executeMethod PipHop.Edi
 
 - `Tests/CoreTests` компилирует `Assets/Scripts/Core` обычным .NET и сверяет трассы, смену миров, погоду и покадровую симуляцию с данными, выгруженными из Java-движка 1.7. Запуск: `dotnet run --project Tests/CoreTests`, он же выполняется в GitHub Actions.
 - Код в `Assets/Scripts/Game`, `Services` и `Editor` написан без запуска редактора Unity. **Первое открытие в Unity может показать ошибки компиляции и расхождения в вёрстке, их нужно будет поправить.**
-- Адаптеры AdMob и Unity IAP не запускались ни разу. Их нужно проверить на тестовых покупках и тестовой рекламе до выпуска.
+- Адаптеры AdMob и Unity IAP компилируются и попадают в сборку, но настоящие покупки и боевая реклама на устройстве не проверялись. Это нужно сделать в Internal testing до выпуска.

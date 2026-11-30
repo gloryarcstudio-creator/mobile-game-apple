@@ -47,7 +47,7 @@
 
 - [ ] Google Play Console: товары существуют и активны (Monetize > Products > In-app products).
 - [ ] App Store Connect: создать те же шесть In-App Purchases, заполнить локализации и снимок экрана для проверки, подписать Paid Apps Agreement, заполнить налоговые и банковские данные.
-- [ ] Unity: установить пакет **In-App Purchasing**, привязать проект к Unity Cloud (Project Settings > Services), затем **PipHop > Release > Enable Unity IAP**.
+- [x] Unity IAP 5 уже в проекте (`Packages/manifest.json`).
 - [ ] Проверить покупку, отмену, отложенный платёж и «Восстановить покупки» на тестовых аккаунтах (лицензионные тестировщики Google, Sandbox Apple).
 - [ ] Убедиться, что повторная доставка расходуемого пакета не начисляет листья дважды.
 
@@ -56,16 +56,15 @@
 Баннеров нет. Interstitial показывается только между попытками, после пяти завершённых попыток и 120 секунд с прошлого ролика. Rewarded запускает игрок.
 
 - [ ] AdMob: приложения для Android и iOS, по одному блоку rewarded и interstitial на каждую платформу.
-- [ ] Импортировать Google Mobile Ads Unity Plugin, вписать App ID в Assets > Google Mobile Ads > Settings.
-- [ ] **PipHop > Release > Enable AdMob**.
-- [ ] Вписать блоки в `piphop-config.json`, сначала проверить с `"testAds": true`.
+- [x] Google Mobile Ads уже в проекте.
+- [ ] Вписать App ID и блоки в `piphop-config.json`, сначала проверить с `"testAds": true`.
 - [ ] AdMob > Privacy & messaging: настроить форму согласия (UMP) для ЕЭЗ и Великобритании, для iOS добавить сообщение ATT.
 - [ ] iOS: в настройках плагина заполнить текст `NSUserTrackingUsageDescription` и убедиться, что добавлены SKAdNetwork ID.
 - [ ] Проверить, что при незагруженной рекламе игра остаётся доступной.
 
 ## 5. Конфигурация релиза
 
-- [ ] `piphop-config.json`: `"qaMode": false`, `"testAds": false`, `privacyUrl`, боевые блоки AdMob.
+- [ ] `piphop-config.json`: `"testAds": false`, боевые App ID и блоки AdMob (`qaMode` и `privacyUrl` уже выставлены).
 - [ ] Проверить версию и `versionCode` / build number в `PipHopSetup.cs`.
 - [ ] **PipHop > Release > Check Release Readiness** не показывает замечаний.
 
