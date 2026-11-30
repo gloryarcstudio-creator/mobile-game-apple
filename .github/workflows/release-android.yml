@@ -72,7 +72,7 @@ jobs:
           PIPHOP_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
           PIPHOP_VERSION_CODE: ${{ inputs.version_code }}
           PIPHOP_SCREENSHOTS: '0'
-          PIPHOP_INTERNAL: ${{ (startsWith(github.ref_name, 'release/internal') || inputs.internal == 'true') && '1' || '0' }}
+          PIPHOP_INTERNAL: ${{ (startsWith(github.ref_name, 'release/internal') || inputs.internal == true) && '1' || '0' }}
         run: |
           # The keystore lives outside the checkout and is removed right after the build.
           keys="$RUNNER_TEMP/keys"
