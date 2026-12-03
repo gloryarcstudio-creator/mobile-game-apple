@@ -22,6 +22,8 @@ namespace PipHop
 
         /// <summary>Set by the screenshot tool: forces QA mode whatever the config file says.</summary>
         public static bool ForceQa;
+        /// <summary>Set by the screenshot tool for store pictures: no QA marks, sample prices instead of "test".</summary>
+        public static bool Showcase;
 
         // Google's documented sample units; they always serve test ads.
         private const string TestRewardedAndroid = "ca-app-pub-3940256099942544/5224354917", TestInterstitialAndroid = "ca-app-pub-3940256099942544/1033173712";

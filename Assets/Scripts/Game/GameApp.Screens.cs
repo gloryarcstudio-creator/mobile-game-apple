@@ -119,7 +119,7 @@ namespace PipHop
             Ui.Panel(p, 38, y + 100, 150, 38, Ui.Smoke, 15);
             Ui.Fitted(p, L.Format("best_format", Wallet.Best), 38, y + 100, 150, 38, 15, Color.white, true);
             Ui.MakeButton(p, L.T(Wallet.NoAds() ? "Без рекламы ✓" : "Без рекламы"), 206, y + 98, 146, 42, false, () => { OpenShop(); shopTab = 2; }, null, 14, 15, false, false, Wallet.NoAds() ? "mint" : "red");
-            if (Config.QaMode) Ui.Label(p, "UNITY QA · " + Application.version + " · " + L.Custom("без списаний", "no charges"), 195, H - bottom - 171, 10, Ui.Ink, true, true);
+            if (Config.QaMode && !AppConfig.Showcase) Ui.Label(p, "UNITY QA · " + Application.version + " · " + L.Custom("без списаний", "no charges"), 195, H - bottom - 171, 10, Ui.Ink, true, true);
         }
 
         private static string PaceHint(int score) { return score < 10 ? "Разминка" : score < 30 ? "Разгон" : "Держи ритм"; }

@@ -6,7 +6,9 @@ set -uo pipefail
 
 CLIENT=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
 SDK=/opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/SDK
-if [ "$#" -eq 0 ]; then set -- AndroidQaApk; fi
+# "shots-only" as the first argument skips the builds and only photographs the screens.
+shots_only=false
+if [ "${1:-}" = "shots-only" ]; then shots_only=true; shift; set --; elif [ "$#" -eq 0 ]; then set -- AndroidQaApk; fi
 
 echo "::group::Activate Unity licence"
 activated=false
@@ -30,7 +32,7 @@ if [ ! -d "$SDK/platforms/android-36" ]; then
   manager=$(ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -n 1)
   if [ -n "$manager" ]; then
     echo "Installing platforms;android-36 with $manager"
-    yes | "$manager" --sdk_root="$SDK" "platforms;android-36" || echo "::warning::Android platform 36 was not installed; the build targets the newest platform in the image."
+    [ "$shots_only" = true ] || yes | "$manager" --sdk_root="$SDK" "platforms;android-36" || echo "::warning::Android platform 36 was not installed; the build targets the newest platform in the image."
   else
     echo "::warning::sdkmanager not found; the build targets the newest platform in the image."
   fi
