@@ -9,7 +9,7 @@
 | Покупки: Unity IAP 5 (Google Play Billing 7+, StoreKit 2) | `Assets/Scripts/Services/UnityIapStore.cs` |
 | Реклама: AdMob, rewarded и interstitial, окно согласия UMP, адаптер Unity Ads для bidding | `Assets/Scripts/Services/AdMobAds.cs` |
 | Id приложения | `com.protekgames.piphop` (Android и iOS), `Assets/Editor/PipHopSetup.cs` |
-| Версия | 1.8.0, код сборки 18001 (можно задать другой при запуске сборки) |
+| Версия | 1.8.1, код сборки 18100 (можно задать другой при запуске сборки) |
 | Политика конфиденциальности | `https://protekgames.com/privacy/#pip-hop` в `piphop-config.json` |
 | Диагностика | Настройки → строка с версией: состояние согласия, рекламы и магазина, текст копируется в буфер |
 
@@ -80,7 +80,7 @@ keytool -genkeypair -v -keystore piphop-upload.keystore -alias piphop -keyalg RS
 Когда секреты и идентификаторы на месте, отправьте ветку с именем `release/<версия>`, например:
 
 ```
-git push origin HEAD:release/1.8.0
+git push origin HEAD:release/1.8.1
 ```
 
 Запустится «Release Android». Сборка откажется идти и напишет, чего не хватает, если остался `"testAds": true`, нет боевых идентификаторов или нет ключа. Готовый файл лежит в артефакте `PipHop-release-aab`. В Google Play сборка сама ничего не загружает.

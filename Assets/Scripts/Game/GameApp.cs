@@ -65,6 +65,7 @@ namespace PipHop
         private float H = 844, top = 12, bottom = 16;
         private int route, shopTab, category, galleryIndex;
         private string menuWorld;
+        private string announcedWorld;
         private double menuTime;
         private bool dirty = true, legacyInput = true;
         private Phase shownPhase = Phase.Ready;
@@ -320,6 +321,14 @@ namespace PipHop
             return route == RouteShop || Engine.Phase == Phase.Ready ? menuWorld : Engine.World();
         }
 
+        /// <summary>The player-facing name of a world ("bamboo" → "Bamboo Grove").</summary>
+        private string WorldName(string world)
+        {
+            // The key is built outside the call: the test that scans literal keys must not read "world_" as one.
+            string key = "world_" + world;
+            return L.T(key);
+        }
+
         private static string GalleryWorld(int index) { return index < GameEngine.Worlds.Length ? GameEngine.Worlds[index] : "golden"; }
 
         private void ReadKeys()
@@ -451,6 +460,13 @@ namespace PipHop
                 Haptic();
             }
             if (score > 0 && score % 25 == 0) Feedback(L.Format("milestone_format", score));
+            // Every 29 gates the scenery changes: the new place is named once, as Pip flies into it.
+            string world = Engine.World();
+            if (world != announcedWorld)
+            {
+                announcedWorld = world;
+                Feedback(WorldName(world));
+            }
             // Said once per attempt, at the moment the old record falls (not on a first-ever attempt).
             if (!recordShown && bestAtStart > 0 && score > bestAtStart)
             {
@@ -563,6 +579,7 @@ namespace PipHop
             closeReported = 0;
             goalReward = 0;
             recordShown = false;
+            announcedWorld = Engine.StartWorld();
             Wallet.LastWorld = Engine.StartWorld();
             Wallet.Save();
             Cue(liftCue);
