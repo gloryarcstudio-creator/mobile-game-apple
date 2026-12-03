@@ -1,0 +1,53 @@
+name: Store screenshots
+
+# Photographs the game for the Google Play listing (1080 x 1920) on branches named store-shots/...
+# The pictures are an artifact of the run and are also printed into the log as JPEG.
+
+on:
+  push:
+    branches: ['store-shots/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt', 'Assets/csc.rsp') }}
+          restore-keys: Library-Android-
+
+      - name: Free disk space for the Android build image
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+
+      - name: Photograph the screens
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          PIPHOP_STORE_SHOTS: '1'
+        run: |
+          version=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt)
+          docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -e PIPHOP_STORE_SHOTS -v "$PWD:/project" -w /project \
+            "unityci/editor:ubuntu-${version}-android-3" bash ci/unity-build.sh shots-only
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PipHop-store-screenshots
+          path: Screenshots/store-*.png
+          if-no-files-found: error
+
+      - name: Print the pictures into the log
+        run: |
+          command -v convert >/dev/null || { sudo apt-get update -q >/dev/null && sudo apt-get install -y -q imagemagick >/dev/null; }
+          for f in Screenshots/store-*.png; do
+            name=$(basename "$f" .png)
+            convert "$f" -quality 90 jpg:- | base64 -w0 | fold -w 3000 | sed "s/^/PIPHOP-STORE $name /"
+            echo
+          done

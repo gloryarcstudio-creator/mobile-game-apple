@@ -31,7 +31,16 @@ namespace PipHop
     {
         public SimulatedStore(GameApp app) : base(app) { }
 
-        public override string Price(string productId) { return App.L.Custom("Тест · без оплаты", "Test · no charge"); }
+        public override string Price(string productId)
+        {
+            if (AppConfig.Showcase)
+            {
+                // Store pictures show what a player sees; these are the reference prices of the catalogue.
+                int leaves = Catalog.LeavesFor(productId);
+                return leaves >= 1400 ? "$11.99" : leaves >= 550 ? "$5.99" : leaves > 0 ? "$1.49" : "$4.99";
+            }
+            return App.L.Custom("Тест · без оплаты", "Test · no charge");
+        }
 
         public override void Buy(string productId)
         {
