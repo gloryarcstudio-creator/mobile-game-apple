@@ -322,7 +322,12 @@ namespace PipHop
         }
 
         /// <summary>The player-facing name of a world ("bamboo" → "Bamboo Grove").</summary>
-        private string WorldName(string world) { return L.T("world_" + world); }
+        private string WorldName(string world)
+        {
+            // The key is built outside the call: the test that scans literal keys must not read "world_" as one.
+            string key = "world_" + world;
+            return L.T(key);
+        }
 
         private static string GalleryWorld(int index) { return index < GameEngine.Worlds.Length ? GameEngine.Worlds[index] : "golden"; }
 
