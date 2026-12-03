@@ -272,7 +272,7 @@ namespace PipHop
         {
             Transform p = uiRoot;
             Ui.Panel(p, 14, top, 362, 110, Ui.Paper, 22);
-            Ui.Label(p, (galleryIndex + 1) + " / 14 · " + GalleryWorld(galleryIndex), 195, top + 29, 19, Ui.Ink, true, true);
+            Ui.Fitted(p, (galleryIndex + 1) + " / 14 · " + WorldName(GalleryWorld(galleryIndex)), 26, top + 8, 338, 34, 19, Ui.Ink, true);
             Ui.MakeButton(p, "", 26, top + 45, 65, 49, false, () => { galleryIndex = (galleryIndex + 13) % 14; dirty = true; }, "icon-prev", 17, -1, false, false, "yellow");
             Ui.MakeButton(p, L.T("Готово"), 119, top + 45, 152, 49, true, OpenMenu);
             Ui.MakeButton(p, "", 299, top + 45, 65, 49, false, () => { galleryIndex = (galleryIndex + 1) % 14; dirty = true; }, "icon-next", 17, -1, false, false, "yellow");

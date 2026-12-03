@@ -744,6 +744,15 @@ namespace PipHop.CoreTests
             Equal(230, reopened.Balance, "replay does not credit");
         }
 
+        private static readonly Dictionary<string, L10n> languageCache = new Dictionary<string, L10n>();
+
+        private static L10n byName(string json, string language)
+        {
+            L10n l;
+            if (!languageCache.TryGetValue(language, out l)) languageCache[language] = l = new L10n(json, language);
+            return l;
+        }
+
         private static void Translations()
         {
             string json = File.ReadAllText(Path.Combine(root, "Assets", "Resources", "Data", "translations.json"));
@@ -763,6 +772,17 @@ namespace PipHop.CoreTests
                         "Впритирку!", "Золотой Пип", "Лавровый венок", "Искры чемпиона", "Золотые крылья", "Новый облик открыт!", "Заходи каждый день, чтобы награда росла.", "Достижения", "Всего пролётов", "Лучшая попытка", "Всего листиков", "Всего попыток", "Выполнено целей дня", "ДОСТИЖЕНИЕ!", "все этапы пройдены",
                         "Отмена", "Купить", "Выйти из игры?", "Выйти", "Остаться", "Меньше движения", "вкл", "выкл", "Закрыть", "Как играть", "Загрузить цену", "Нет цены", "В среднем за попытку", "Пролётов впритирку", "Дней подряд", "Лучшая серия дней", "Покупка ожидает подтверждения" })
                         True(l.T(key) != key, language + " translates " + key);
+            }
+            // World names are looked up by id, so the scan of literals below does not see them.
+            foreach (string language in L10n.Languages)
+            {
+                var names = new HashSet<string>();
+                foreach (string world in new List<string>(GameEngine.Worlds) { "golden" })
+                {
+                    True(byName(json, language).Has("world_" + world), language + " names the world " + world);
+                    names.Add(byName(json, language).T("world_" + world));
+                }
+                Equal(14, names.Count, language + " world names are distinct");
             }
             // Every key written as a literal in the game code must exist in every language,
             // otherwise the player sees the Russian key instead of a translation.
