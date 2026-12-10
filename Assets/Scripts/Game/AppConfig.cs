@@ -19,6 +19,12 @@ namespace PipHop
         public string RewardedAndroid = "", InterstitialAndroid = "", RewardedIos = "", InterstitialIos = "";
         /// <summary>AdMob app ids (ca-app-pub-…~…); the editor writes them into the Google Mobile Ads settings.</summary>
         public string AppIdAndroid = "", AppIdIos = "";
+        /// <summary>
+        /// "unity" serves ads on Android straight through the Unity Ads SDK, without AdMob (the studio's AdMob
+        /// account is suspended until early January 2027); "admob" is the usual path. The Game ID and the placement
+        /// names come from the Unity dashboard (Monetization > Placements); they are not secrets.
+        /// </summary>
+        public string AdsProvider = "admob", UnityGameIdAndroid = "", UnityRewardedAndroid = "", UnityInterstitialAndroid = "";
 
         /// <summary>Set by the screenshot tool: forces QA mode whatever the config file says.</summary>
         public static bool ForceQa;
@@ -47,6 +53,11 @@ namespace PipHop
                 config.InterstitialAndroid = MiniJson.Str(admob, "androidInterstitial", "");
                 config.RewardedIos = MiniJson.Str(admob, "iosRewarded", "");
                 config.InterstitialIos = MiniJson.Str(admob, "iosInterstitial", "");
+                Dictionary<string, object> unity = MiniJson.Obj(j, "unityAds");
+                config.AdsProvider = MiniJson.Str(j, "adsProvider", "admob");
+                config.UnityGameIdAndroid = MiniJson.Str(unity, "androidGameId", "");
+                config.UnityRewardedAndroid = MiniJson.Str(unity, "androidRewarded", "");
+                config.UnityInterstitialAndroid = MiniJson.Str(unity, "androidInterstitial", "");
             }
             catch (Exception e)
             {
@@ -67,6 +78,12 @@ namespace PipHop
         }
 
         public bool HasPrivacyUrl { get { return PrivacyUrl.StartsWith("https://", StringComparison.Ordinal); } }
+
+        /// <summary>Ads go straight through Unity Ads: chosen in the config, Android only, and the Game ID is filled in.</summary>
+        public bool UnityDirect
+        {
+            get { return AdsProvider == "unity" && Application.platform == RuntimePlatform.Android && UnityGameIdAndroid.Trim().Length > 0; }
+        }
 
         public string RewardedUnit
         {

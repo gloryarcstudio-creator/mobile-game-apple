@@ -83,6 +83,8 @@ namespace PipHop.EditorTools
                 if (string.IsNullOrEmpty(rewarded) || rewarded.Contains("3940256099942544")) missing.Add("live AdMob rewarded unit id for " + (ios ? "iOS" : "Android"));
                 if (string.IsNullOrEmpty(interstitial) || interstitial.Contains("3940256099942544")) missing.Add("live AdMob interstitial unit id for " + (ios ? "iOS" : "Android"));
             }
+            if (!ios && config.AdsProvider == "unity" && config.UnityGameIdAndroid.Trim().Length == 0)
+                missing.Add("\"unityAds.androidGameId\": the Unity Ads Game ID (Unity dashboard > Monetization), or \"adsProvider\": \"admob\"");
             if (ios)
             {
                 if (string.IsNullOrEmpty(Env(TeamVar)) && string.IsNullOrEmpty(PlayerSettings.iOS.appleDeveloperTeamID))

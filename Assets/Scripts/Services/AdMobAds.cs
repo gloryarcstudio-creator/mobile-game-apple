@@ -2,11 +2,15 @@
 // Compiled with PIPHOP_ADMOB (Assets/csc.rsp); needs the package com.google.ads.mobile (Packages/manifest.json).
 // App ids are written into the plugin settings by Assets/Editor/PipHopAdMobSetup.cs; unit ids come from
 // Assets/Resources/Config/piphop-config.json. With "testAds": true Google's sample units are used.
+// With "adsProvider": "unity" (Android) the ads are served straight by the Unity Ads SDK (UnityAdsDirect.cs) and the
+// AdMob SDK is never started; the consent window and the privacy options still come from Google UMP, and the
+// player's answer is passed on to Unity Ads. "testAds": true then means Unity's test mode.
 #if PIPHOP_ADMOB
 using System;
 using System.Threading.Tasks;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Ump.Api;
+using Protek.Ads;
 using UnityEngine;
 
 namespace PipHop
@@ -15,6 +19,8 @@ namespace PipHop
     {
         private RewardedAd rewarded;
         private InterstitialAd interstitial;
+        /// <summary>Not null: ads are served straight by Unity Ads and the AdMob SDK is not started.</summary>
+        private UnityAdsDirect unity;
         private bool prepared, started, initialized, rewardedLoading, interstitialLoading;
         private int consentRetry, rewardedRetry, interstitialRetry;
         private string lastError = "";
@@ -32,6 +38,11 @@ namespace PipHop
                     canRequest = ConsentInformation.CanRequestAds().ToString();
                 }
                 catch (Exception e) { consent = "error " + e.Message; }
+                if (unity != null)
+                {
+                    string error = lastError.Length > 0 ? lastError : unity.LastError;
+                    return "unity consent=" + consent + " canRequest=" + canRequest + " " + unity.Status + (error.Length > 0 ? " | " + error : "");
+                }
                 return "admob consent=" + consent + " canRequest=" + canRequest
                     + " init=" + (initialized ? "ok" : started ? "pending" : prepared ? "no" : "off")
                     + " rewarded=" + (rewarded != null ? "ready" : rewardedLoading ? "loading" : "none")
@@ -56,6 +67,8 @@ namespace PipHop
         {
             if (App.Wallet.NoAds() || prepared) return;
             prepared = true;
+            if (App.Config.UnityDirect && UnityAdsDirect.Available())
+                unity = new UnityAdsDirect(App.Config.UnityGameIdAndroid.Trim(), App.Config.UnityRewardedAndroid.Trim(), App.Config.UnityInterstitialAndroid.Trim(), App.Config.TestAds);
             // SDK answers arrive off the main thread and wait in a queue that the plugin's executor object drains.
             // That object is otherwise created only by MobileAds.Initialize, which runs after consent, so without
             // this line the very first consent answer never arrives and neither the form nor ads ever start.
@@ -78,28 +91,52 @@ namespace PipHop
                 ConsentForm.LoadAndShowConsentFormIfRequired(formError =>
                 {
                     if (formError != null && updateError == null) Fail("UMP form", formError.ErrorCode + " " + formError.Message);
+                    bool again = started;
                     StartSdk();
+                    // The form opened after the ads had started (the stored consent had expired): pass the new answer on.
+                    if (again && unity != null) unity.SetGdprConsent(UnityAdsDirect.ConsentFromCmp());
                     App.Invalidate();
                     // No answer from the consent server (no network at launch): ads stay off, so try again
                     // after 4, 8, 16 and 32 seconds.
-                    if ((updateError != null || formError != null) && !started && consentRetry < 4)
+                    if ((updateError != null || formError != null) && !started)
                     {
-                        consentRetry++;
-                        Later(Math.Pow(2, consentRetry + 1), UpdateConsent);
+                        if (consentRetry < 4)
+                        {
+                            consentRetry++;
+                            Later(Math.Pow(2, consentRetry + 1), UpdateConsent);
+                        }
+                        // Google's consent window never answered. Unity Ads has its own consent window for this case:
+                        // start it without consent data and it asks a player in Europe itself.
+                        else if (unity != null) StartSdk(true);
                     }
                 });
             });
         }
 
-        private void StartSdk()
+        private void StartSdk(bool consentUnknown = false)
         {
             if (started || App.Wallet.NoAds()) return;
-            if (!ConsentInformation.CanRequestAds())
+            if (!consentUnknown && !ConsentInformation.CanRequestAds())
             {
                 if (!lastError.StartsWith("UMP", StringComparison.Ordinal)) Fail("consent", "ads not allowed yet (" + ConsentInformation.ConsentStatus + ")");
                 return;
             }
             started = true;
+            if (unity != null)
+            {
+                try
+                {
+                    unity.Start(consentUnknown ? (bool?)null : UnityAdsDirect.ConsentFromCmp(), () => { initialized = true; App.Invalidate(); });
+                    return;
+                }
+                catch (Exception e)
+                {
+                    // The Unity Ads SDK did not start: go back to AdMob (when the consent is known).
+                    Fail("unity start", e.Message);
+                    unity = null;
+                    if (consentUnknown) { started = false; return; }
+                }
+            }
             try
             {
                 MobileAds.Initialize(status =>
@@ -124,6 +161,7 @@ namespace PipHop
             {
                 if (formError != null) Fail("UMP privacy options", formError.Message);
                 StartSdk(); // the player may have agreed only now
+                if (unity != null) unity.SetGdprConsent(UnityAdsDirect.ConsentFromCmp());
                 App.Invalidate();
             });
         }
@@ -162,6 +200,7 @@ namespace PipHop
         {
             if (busy) return;
             if (App.Wallet.NoAds()) { grant(); return; }
+            if (unity != null) { RewardUnity(grant); return; }
             if (rewarded == null || !rewarded.CanShowAd())
             {
                 App.Dialogs.Toast(App.L.T("Видео пока недоступно. Можно продолжить играть без него."));
@@ -220,6 +259,7 @@ namespace PipHop
         {
             if (busy) return;
             if (!InterstitialDue) { next(); return; }
+            if (unity != null) { BetweenUnity(next); return; }
             if (interstitial == null || !interstitial.CanShowAd())
             {
                 next();
@@ -249,6 +289,45 @@ namespace PipHop
                 finish();
             };
             ad.Show();
+        }
+
+        // ---------- straight through Unity Ads ----------
+
+        private void RewardUnity(Action grant)
+        {
+            if (!unity.RewardedReady)
+            {
+                App.Dialogs.Toast(App.L.T("Видео пока недоступно. Можно продолжить играть без него."));
+                if (!started) StartSdk();
+                else unity.ShowRewarded(_ => { }); // nothing to show: this call only starts a new load
+                return;
+            }
+            busy = true;
+            MarkShown();
+            unity.ShowRewarded(completed =>
+            {
+                busy = false;
+                if (completed) grant();
+                App.Invalidate();
+            });
+        }
+
+        private void BetweenUnity(Action next)
+        {
+            if (!unity.InterstitialReady)
+            {
+                next();
+                if (started) unity.ShowInterstitial(null); // nothing to show: this call only starts a new load
+                return;
+            }
+            busy = true;
+            MarkShown();
+            unity.ShowInterstitial(() =>
+            {
+                busy = false;
+                next();
+                App.Invalidate();
+            });
         }
     }
 }

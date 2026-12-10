@@ -9,5 +9,11 @@
     "androidInterstitial": "ca-app-pub-3555927089972039/3113887415",
     "iosRewarded": "",
     "iosInterstitial": ""
+  },
+  "adsProvider": "unity",
+  "unityAds": {
+    "androidGameId": "",
+    "androidRewarded": "BP_Rewarded_Android",
+    "androidInterstitial": "BP_Interstitial_Android"
   }
 }
