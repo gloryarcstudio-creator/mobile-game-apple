@@ -9,7 +9,7 @@
 | Покупки: Unity IAP 5 (Google Play Billing 7+, StoreKit 2) | `Assets/Scripts/Services/UnityIapStore.cs` |
 | Реклама: AdMob, rewarded и interstitial, окно согласия UMP, адаптер Unity Ads для bidding | `Assets/Scripts/Services/AdMobAds.cs` |
 | Id приложения | `com.protekgames.piphop` (Android и iOS), `Assets/Editor/PipHopSetup.cs` |
-| Версия | 1.8.1, код сборки 18100 (можно задать другой при запуске сборки) |
+| Версия | 1.8.2, код сборки 18200 (можно задать другой при запуске сборки) |
 | Политика конфиденциальности | `https://protekgames.com/privacy/#pip-hop` в `piphop-config.json` |
 | Диагностика | Настройки → строка с версией: состояние согласия, рекламы и магазина, текст копируется в буфер |
 

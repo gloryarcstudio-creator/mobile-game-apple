@@ -21,9 +21,9 @@ namespace PipHop.EditorTools
         public const string AndroidId = "com.protekgames.piphop";
         public const string IosBundleId = "com.protekgames.piphop";
         /// <summary>Marketing version. The native builds were 1.7; the Unity port continues from there.</summary>
-        public const string Version = "1.8.1";
+        public const string Version = "1.8.2";
         /// <summary>Must be higher than every versionCode already uploaded to Google Play (native 1.7 used 17001).</summary>
-        public const int AndroidVersionCode = 18100;
+        public const int AndroidVersionCode = 18200;
         public const string IosBuildNumber = "1";
         /// <summary>Target API level that Google Play requires for new uploads.</summary>
         public const int TargetApi = 36;
